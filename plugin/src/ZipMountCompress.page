@@ -1,0 +1,140 @@
+Menu="ZipMount:5"
+Title="Compress"
+Tag="compress"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg    = zm_cfg();
+$arrayOn = (($var['mdState'] ?? '') === 'STARTED');
+$cand    = $arrayOn ? zm_candidatas($zcfg) : [];
+?>
+<style>
+.zm-barra { width:100%; max-width:40em; height:16px; border-radius:8px; background:rgba(128,128,128,0.25); overflow:hidden; }
+.zm-barra > div { height:100%; background:#2e7d32; transition:width 1s; }
+#zm-plan td, #zm-plan th { padding:3px 8px; }
+</style>
+<?if (!$arrayOn):?><div class="zm-aviso"><?=zm_h(zm('array_parado'))?></div><?endif;?>
+<?=zm_explorador()?>
+<?if (!is_executable(ZM_PY)):?><div class="zm-aviso"><?=zm_h(zm('sin_ratar', ZM_PY))?></div><?endif;?>
+
+<div class="title"><span class="left"><i class="fa fa-compress title"></i><?=zm_h(zm('co_titulo'))?></span></div>
+<p class="zm-ayuda"><?=zm_h(zm('co_intro'))?></p>
+<table class="zm-tabla">
+<tr><td><?=zm_h(zm('co_serie'))?><?=zm_tip('h_serie')?>:</td><td>
+  <input type="text" id="zm-serie" style="width:36em" autocomplete="off" spellcheck="false" placeholder="/mnt/user/…/Serie"
+         data-pickroot="/mnt" data-pickfolders="true" data-pickfilter="HIDE_FILES_FILTER">
+  <br><span class="zm-ayuda"><?=zm_h(zm('co_serie_h'))?></span>
+  <?if ($cand):?><br><select id="zm-atajo" style="min-width:30em">
+    <option value=""><?=zm_h(zm('co_atajo'))?></option>
+    <?foreach ($cand as $d => $et):?><option value="<?=zm_h($d)?>"><?=zm_h($et)?></option><?endforeach;?>
+  </select><?endif;?></td></tr>
+<tr><td><?=zm_h(zm('co_formato'))?><?=zm_tip('h_formato')?>:</td><td>
+  <label><input type="radio" name="zm-formato" value="temporadas" checked onchange="zmAnaliza()"> <?=zm_h(zm('co_f_temp'))?></label><br>
+  <label><input type="radio" name="zm-formato" value="completa" onchange="zmAnaliza()"> <?=zm_h(zm('co_f_comp'))?></label></td></tr>
+<tr><td><?=zm_h(zm('co_verificar'))?><?=zm_tip('h_verificar')?>:</td><td><label><input type="checkbox" id="zm-verificar" checked> <?=zm_h(zm('co_verificar_h'))?></label></td></tr>
+<tr><td><?=zm_h(zm('co_borrar'))?><?=zm_tip('h_borrar')?>:</td><td><label><input type="checkbox" id="zm-borrar" onchange="if(this.checked) $('#zm-verificar').prop('checked', true)"> <?=zm_h(zm('co_borrar_h'))?></label>
+  <br><span class="zm-ayuda" id="zm-borrar-fuera" style="display:none"><i class="fa fa-info-circle"></i> <?=zm_h(zm('co_borrar_fuera'))?></span></td></tr>
+</table>
+<div id="zm-plan"></div>
+<p><input type="button" id="zm-encola" value="<?=zm_h(zm('co_encolar'))?>" disabled onclick="zmEncola(this)"> <span id="zm-msg"></span></p>
+
+<div class="title"><span class="left"><i class="fa fa-tasks title"></i><?=zm_h(zm('co_cola'))?></span></div>
+<div id="zm-cola"><?=zm_h(zm('co_cargando'))?></div>
+
+<script>
+var zmT = <?=json_encode(['ficheros' => zm('co_ficheros'), 'total' => zm('co_total'), 'libre' => zm('co_libre'),
+  'fuera' => zm('co_fuera'), 'dentro' => zm('co_dentro'), 'saltado_existe' => zm('co_saltado_existe'), 'saltado_vacia' => zm('co_saltado_vacia'),
+  'nada' => zm('co_nada'), 'fEscr' => zm('co_f_escr'), 'fVerif' => zm('co_f_verif'), 'paso1' => zm('co_paso1'),
+  'paso2' => zm('co_paso2'), 'totalTrabajo' => zm('co_total_trabajo'), 'reusa' => zm('co_reusa'), 'temporada' => zm('co_temporada'), 'zip' => zm('co_zip'), 'enCurso' => zm('co_en_curso'),
+  'pendientes' => zm('co_pendientes'), 'historial' => zm('co_historial'), 'ninguno' => zm('co_ninguno'),
+  'cancelar' => zm('co_cancelar'), 'quitar' => zm('quitar'), 'eta' => zm('co_eta'), 'borrar' => zm('co_borrar'),
+  'res' => ['hecho' => zm('co_r_hecho'), 'error' => zm('co_r_error'), 'cancelado' => zm('co_r_cancelado'), 'sin_espacio' => zm('co_r_sin_espacio')],
+  'confBorrar' => zm('co_conf_borrar'), 'seComprime' => zm('co_se_comprime'), 'fm' => ['temporadas' => zm('co_fm_temp'), 'completa' => zm('co_fm_unico')]], JSON_UNESCAPED_UNICODE)?>;
+function zmTam(b) { var u = ['B','KB','MB','GB','TB'], i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; }
+function zmDur(s) { s = Math.round(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + (s % 60) + ' s'; }
+function zmEsc(t) { return $('<div>').text(t).html(); }
+// la ruta sale del desplegable si hay algo elegido; si no, del campo (elegir en uno vacía el otro)
+function zmRuta() { return $('#zm-atajo').val() || $('#zm-serie').val(); }
+function zmFormato() { return $('input[name=zm-formato]:checked').val(); }
+function zmAnaliza() {
+  var ruta = zmRuta(); $('#zm-encola').prop('disabled', true); $('#zm-plan').empty();
+  if (!ruta) return;
+  $('#zm-plan').text('…');
+  $.post('/plugins/zipmount/include/accion.php', {cmd:'analiza', ruta:ruta, formato:zmFormato(), csrf_token:zm.csrf}, function(r) {
+    if (!r.ok) { $('#zm-plan').html('<div class="zm-aviso">' + zmEsc(r.msg) + '</div>'); return; }
+    var p = r.plan, h = '<p>' + zmT.seComprime + ': <b>' + zmEsc(ruta) + '</b></p>';
+    if (p.zips.length) {
+      h += '<table class="tablesorter shift"><thead><tr><th>' + zmT.temporada + '</th><th>' + zmT.zip + '</th><th>' + zmT.ficheros + '</th><th></th></tr></thead><tbody>';
+      p.zips.forEach(function(z) { h += '<tr><td>' + zmEsc(z.carpeta.split('/').pop()) + '</td><td>' + zmEsc(z.zip.split('/').pop()) +
+        (z.reusa && z.reusa.length ? '<br><span class="zm-ayuda">' + zmT.reusa + ': ' + zmEsc(z.reusa.join(', ')) + '</span>' : '') +
+        '</td><td>' + z.ficheros + '</td><td>' + zmTam(z.tamano) + '</td></tr>'; });
+      h += '</tbody></table><p>' + zmT.total + ': <b>' + zmTam(p.total) + '</b> · ' + zmT.libre + ': ' + zmTam(p.libre) + '</p>';
+    }
+    p.saltados.forEach(function(x) { h += '<p class="zm-ayuda">' + zmEsc(x.zip.split('/').pop()) + ': ' + (x.motivo === 'existe' ? zmT.saltado_existe : zmT.saltado_vacia) + '</p>'; });
+    if (p.sueltos.length) h += '<p class="zm-ayuda">' + (p.formato === 'completa' ? zmT.dentro : zmT.fuera) + ': ' + zmEsc(p.sueltos.join(', ')) + '</p>';
+    if (p.error) h += '<div class="zm-aviso">' + zmEsc(p.error) + '</div>';
+    else if (p.aviso_txt) h += '<p><i class="fa fa-info-circle"></i> ' + zmEsc(p.aviso_txt) + '</p>';
+    else if (!p.zips.length) h += '<p>' + zmT.nada + '</p>';
+    $('#zm-plan').html(h);
+    $('#zm-encola').prop('disabled', !!p.error || !p.zips.length);
+    $('#zm-borrar').prop('disabled', !p.vigilada); if (!p.vigilada) $('#zm-borrar').prop('checked', false);
+    $('#zm-borrar-fuera').toggle(!p.vigilada);
+  }, 'json');
+}
+function zmEncola(boton) {
+  var datos = {cmd:'encola', ruta:zmRuta(), formato:zmFormato(),
+               verificar:$('#zm-verificar').is(':checked') ? 'si' : 'no', borrar:$('#zm-borrar').is(':checked') ? 'si' : 'no'};
+  var envia = function() {
+    datos.csrf_token = zm.csrf; boton.disabled = true;
+    $.post('/plugins/zipmount/include/accion.php', datos, function(r) { zm.msg('#zm-msg', r.msg, r.ok); if (!r.ok) boton.disabled = false; zmCola(); }, 'json');
+  };
+  if (datos.borrar === 'si') swal({title: zmT.borrar, text: zmT.confBorrar, type: 'warning', showCancelButton: true}, envia);
+  else envia();
+}
+function zmCola() {
+  $.post('/plugins/zipmount/include/accion.php', {cmd:'estado_cola', csrf_token:zm.csrf}, function(r) {
+    var c = r.cola, h = '';
+    if (c.actual && c.progreso) {
+      // dos fases sobre los mismos datos: escribir el zip y releerlo para verificarlo
+      var p = c.progreso, datos = p.datos || p.total, verif = p.hecho > datos || /^verificando/.test(p.fase || '');
+      var hechoFase = verif ? p.hecho - datos : p.hecho, pctFase = datos ? Math.min(100, 100 * hechoFase / datos) : 0;
+      var pct = p.total ? Math.min(100, 100 * p.hecho / p.total) : 0, temp = (p.fase || '').replace(/^verificando\s*/, '');
+      h += '<p><b>' + zmT.enCurso + ':</b> ' + zmEsc(p.serie) + ' (' + zmTam(datos) + ')</p>';
+      h += '<p><b>' + (verif ? zmT.fVerif : zmT.fEscr) + (temp ? ' ' + zmEsc(temp) : '') + '</b> — ' + pctFase.toFixed(1) + ' % · ' +
+           zmTam(hechoFase) + ' / ' + zmTam(datos) + (p.total > datos ? ' · ' + (verif ? zmT.paso2 : zmT.paso1) : '') + '</p>';
+      // el botón al lado de la barra (fijo), no tras la ETA, que cambia de ancho y lo movía
+      h += '<div style="display:flex;align-items:center;gap:1em;max-width:48em"><div class="zm-barra" style="flex:1"><div style="width:' + pct.toFixed(1) + '%"></div></div>' +
+           '<input type="button" style="margin:0" value="' + zmT.cancelar + '" onclick="zm.accion({cmd:\'cancela\'}, this, 999999); setTimeout(zmCola, 1500)"></div>';
+      h += '<p>' + zmT.totalTrabajo + ' ' + pct.toFixed(1) + ' % · ' + zmTam(p.velocidad) + '/s' +
+           (p.eta !== null ? ' · ' + zmT.eta + ' ' + zmDur(p.eta) : '') + '</p>';
+    } else if (c.actual) {
+      h += '<p><b>' + zmT.enCurso + ':</b> …</p>';
+    }
+    var pend = c.pendientes.filter(function(t) { return t.id !== c.actual; });
+    h += '<p><b>' + zmT.pendientes + ':</b> ' + (pend.length ? '' : zmT.ninguno) + '</p>';
+    if (pend.length) {
+      h += '<table class="tablesorter shift"><tbody>';
+      pend.forEach(function(t) { h += '<tr><td>' + zmEsc(t.serie) + '</td><td>' + zmEsc(zmT.fm[t.formato] || t.formato) + (t.borrar === 'si' ? ' · ' + zmT.borrar : '') +
+        '</td><td><input type="button" value="' + zmT.quitar + '" onclick="zm.accion({cmd:\'quita_trabajo\', ruta:\'' + t.id + '\'}, this, 999999); setTimeout(zmCola, 500)"></td></tr>'; });
+      h += '</tbody></table>';
+    }
+    if (c.historial.length) {
+      h += '<p><b>' + zmT.historial + ':</b></p><table class="tablesorter shift"><tbody>';
+      c.historial.forEach(function(x) {
+        var cls = x.res === 'hecho' ? 'ok' : (x.res === 'cancelado' ? 'gris' : 'mal');
+        h += '<tr><td>' + new Date(x.fin * 1000).toLocaleString() + '</td><td>' + zmEsc(x.serie) + '</td><td>' + zmEsc(zmT.fm[x.formato] || x.formato) +
+             '</td><td><span class="zm-st zm-' + cls + '">' + (zmT.res[x.res] || x.res) + '</span></td><td>' + zmDur(x.dur) + '</td></tr>'; });
+      h += '</tbody></table>';
+    }
+    $('#zm-cola').html(h);
+    setTimeout(zmCola, c.actual ? 2000 : 10000);
+  }, 'json').fail(function() { setTimeout(zmCola, 10000); });
+}
+var zmEspera = null;
+$(function() {
+  $('#zm-serie').fileTreeAttach();
+  $('#zm-serie').on('change input', function() { $('#zm-atajo').val(''); clearTimeout(zmEspera); zmEspera = setTimeout(zmAnaliza, 400); });
+  $('#zm-atajo').on('change', function() { if (this.value) $('#zm-serie').val(''); zmAnaliza(); });
+  zmCola();
+});
+</script>

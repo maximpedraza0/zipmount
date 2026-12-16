@@ -1,0 +1,26 @@
+Menu="ZipMount:6"
+Title="Settings"
+Tag="gear"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg = zm_cfg();
+$v = fn($k, $d = '') => zm_h($zcfg[$k] ?? $d);
+?>
+<form id="zm-form" onsubmit="return zm.guarda(this)">
+<input type="hidden" name="seccion" value="globales">
+<p class="zm-ayuda"><?=zm_h(zm('aj_globales_h'))?></p>
+<table class="zm-tabla">
+<tr><td><?=zm_h(zm('aj_palabras'))?><?=zm_tip('h_palabras_g')?>:</td><td><input type="text" name="PALABRAS_QUITAR" value="<?=$v('PALABRAS_QUITAR')?>" style="width:25em">
+    <br><span class="zm-ayuda"><?=zm_h(zm('aj_palabras_h'))?></span></td></tr>
+<tr><td><?=zm_h(zm('aj_sufijo'))?><?=zm_tip('h_sufijo')?>:</td><td><input type="text" name="SUFIJO_UNICO" value="<?=$v('SUFIJO_UNICO', 'COMPLETE')?>" style="width:12em"></td></tr>
+<tr><td><?=zm_h(zm('aj_prof'))?><?=zm_tip('h_prof_g')?>:</td><td><input type="number" name="PROFUNDIDAD" min="0" max="5" value="<?=$v('PROFUNDIDAD', 1)?>" style="width:6em"></td></tr>
+<tr><td><?=zm_h(zm('aj_espera'))?><?=zm_tip('h_espera')?>:</td><td><input type="number" name="ESPERA_ESTABLE" min="0" value="<?=$v('ESPERA_ESTABLE', 120)?>" style="width:6em"></td></tr>
+<tr><td><?=zm_h(zm('aj_maxplex'))?><?=zm_tip('h_maxplex')?>:</td><td><input type="number" name="MAX_ESPERA_PLEX" min="0" value="<?=$v('MAX_ESPERA_PLEX', 600)?>" style="width:6em"></td></tr>
+<tr><td><?=zm_h(zm('aj_crc'))?><?=zm_tip('h_crc')?>:</td><td><select name="VERIFICAR_CRC">
+    <option value="no" <?=($zcfg['VERIFICAR_CRC'] ?? 'no') !== 'si' ? 'selected' : ''?>><?=zm_h(zm('no'))?></option>
+    <option value="si" <?=($zcfg['VERIFICAR_CRC'] ?? 'no') === 'si' ? 'selected' : ''?>><?=zm_h(zm('si'))?></option>
+  </select></td></tr>
+</table>
+<p><input type="submit" value="<?=zm_h(zm('guardar'))?>"> <span id="zm-msg"></span></p>
+</form>

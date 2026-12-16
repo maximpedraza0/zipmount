@@ -1,0 +1,71 @@
+Menu="ZipMount:4"
+Title="Containers"
+Tag="cubes"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg  = zm_cfg();
+$usan  = zm_contenedores();
+$todos = zm_todos_contenedores();
+$pila  = zm_orden_arranque($zcfg, $usan);
+$otros = array_values(array_diff($todos, $pila));
+?>
+<style>
+#zm-pila { list-style:none; margin:8px 0; padding:0; max-width:52em; }
+#zm-pila li { display:flex; align-items:center; gap:12px; padding:8px 12px; margin:4px 0; border:1px solid rgba(128,128,128,0.35);
+              border-radius:4px; background:rgba(128,128,128,0.06); }
+#zm-pila li .zm-asa { cursor:grab; opacity:0.6; }
+#zm-pila li .zm-num { min-width:1.5em; text-align:right; opacity:0.7; }
+#zm-pila li .zm-nom { font-weight:bold; min-width:14em; }
+#zm-pila li .zm-usa { flex:1; }
+#zm-pila li.ui-sortable-placeholder { visibility:visible !important; border:1px dashed rgba(128,128,128,0.6); background:none; }
+</style>
+<form id="zm-form" onsubmit="return zm.guarda(this)">
+<input type="hidden" name="seccion" value="contenedores">
+<p class="zm-ayuda"><?=zm_h(zm('ct_intro'))?><?=zm_tip('h_pila')?></p>
+
+<ul id="zm-pila">
+<?foreach ($pila as $n): $usa = isset($usan[$n]); ?>
+  <li data-n="<?=zm_h($n)?>">
+    <i class="fa fa-bars zm-asa" title="<?=zm_h(zm('ct_arrastra'))?>"></i>
+    <span class="zm-num"></span>
+    <span class="zm-nom"><?=zm_h($n)?></span>
+    <span class="zm-usa zm-ayuda"><?=$usa ? zm_h(zm('ct_usa_x', $usan[$n]['carpeta'])) : zm_h(zm('ct_anadido'))?>
+      <?if (!$usa && !in_array($n, $todos, true)):?> — <span class="zm-st zm-mal"><?=zm_h(zm('ct_no_existe'))?></span><?endif;?></span>
+    <?if (!$usa):?><a href="#" onclick="zmQuita(this); return false;" title="<?=zm_h(zm('quitar'))?>"><i class="fa fa-trash"></i></a><?endif;?>
+    <input type="hidden" name="orden[]" value="<?=zm_h($n)?>">
+  </li>
+<?endforeach;?>
+</ul>
+<?if (!$pila):?><p><?=zm_h(zm('ct_pila_vacia'))?></p><?endif;?>
+
+<?if ($otros):?>
+<p><?=zm_h(zm('ct_anadir'))?>:
+<select id="zm-otro"><?foreach ($otros as $o):?><option><?=zm_h($o)?></option><?endforeach;?></select>
+<input type="button" value="<?=zm_h(zm('man_anadir'))?>" onclick="zmAnade()"></p>
+<?endif;?>
+
+<p><?=zm_h(zm('ct_pausa'))?><?=zm_tip('h_pausa')?>: <input type="number" name="PAUSA_CONTENEDORES" min="0" value="<?=zm_h($zcfg['PAUSA_CONTENEDORES'] ?? 10)?>" style="width:6em"></p>
+<p><input type="submit" value="<?=zm_h(zm('guardar'))?>"> <span id="zm-msg"></span></p>
+</form>
+
+<script>
+function zmNumera() { $('#zm-pila li').each(function(i){ $(this).find('.zm-num').text((i + 1) + '.'); }); }
+function zmQuita(a) { $(a).closest('li').remove(); zmNumera(); }
+function zmAnade() {
+  var n = $('#zm-otro').val(); if (!n) return;
+  var li = $('<li>').attr('data-n', n)
+    .append($('<i class="fa fa-bars zm-asa">'), $('<span class="zm-num">'), $('<span class="zm-nom">').text(n),
+            $('<span class="zm-usa zm-ayuda">').text(<?=zm_js(zm('ct_anadido'))?>),
+            $('<a href="#"><i class="fa fa-trash"></i></a>').click(function(){ zmQuita(this); return false; }),
+            $('<input type="hidden" name="orden[]">').val(n));
+  $('#zm-pila').append(li);
+  $('#zm-otro option:selected').remove();
+  zmNumera();
+}
+$(function() {
+  $('#zm-pila').sortable({handle:'.zm-asa', axis:'y', containment:'parent', cursor:'grabbing', tolerance:'pointer',
+                          forcePlaceholderSize:true, update: zmNumera});
+  zmNumera();
+});
+</script>

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Evento de unRAID: discos del array montados. Monta los comprimidos y arranca los contenedores.
+# En segundo plano: «arranque» espera a que Docker esté listo, y Docker arranca después de este evento.
+/usr/local/sbin/update_cron
+setsid bash /usr/local/emhttp/plugins/zipmount/scripts/zipmount.sh arranque >/dev/null 2>&1 < /dev/null &
+exit 0

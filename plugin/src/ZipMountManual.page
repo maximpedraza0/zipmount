@@ -1,0 +1,36 @@
+Menu="ZipMount:3"
+Title="Manual mounts"
+Tag="plus-square"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg = zm_cfg();
+$est  = [];
+foreach (zm_lista() as $e) if ($e['origen'] === 'manual') $est[$e['punto']] = $e['estado'];
+?>
+<?=zm_explorador()?>
+<p class="zm-ayuda"><?=zm_h(zm('man_intro'))?></p>
+<table class="tablesorter shift zm-tabla">
+<thead><tr><th><?=zm_h(zm('archivo'))?></th><th><?=zm_h(zm('punto'))?></th><th><?=zm_h(zm('estado'))?></th><th></th></tr></thead>
+<tbody>
+<?if (!$zcfg['MONTAJES_MANUALES']):?><tr><td colspan="4"><?=zm_h(zm('man_ninguno'))?></td></tr><?endif;?>
+<?foreach ($zcfg['MONTAJES_MANUALES'] as $m): [$f, $p] = array_pad(explode('|', $m, 2), 2, ''); $st = $est[$p] ?? 'pendiente'; ?>
+<tr>
+  <td><?=zm_h($f)?></td><td><?=zm_h($p)?></td>
+  <td><span class="zm-st zm-<?=$st?>"><?=zm_h(zm('st_'.$st))?></span></td>
+  <td><input type="button" value="<?=zm_h(zm('quitar'))?>" onclick="zm.accion({cmd:'manual_quita', ruta:<?=zm_js($p)?>}, this, 5000)"></td>
+</tr>
+<?endforeach;?>
+</tbody>
+</table>
+
+<div class="title"><span class="left"><i class="fa fa-plus title"></i><?=zm_h(zm('man_titulo'))?></span></div>
+<table class="zm-tabla">
+<tr><td><?=zm_h(zm('man_archivo'))?><?=zm_tip('h_man_archivo')?>:</td><td><input type="text" id="zm-man-archivo" style="width:32em" autocomplete="off" placeholder="/mnt/user/…/archivo.zip"
+    data-pickroot="/mnt" data-pickcloseonfile="true" data-pickmatch="(?i)(\/$|\.(zip|rar|7z|tar|tgz|tbz2|txz|tzst|gz|bz2|xz|zst)$)"></td></tr>
+<tr><td><?=zm_h(zm('man_punto'))?><?=zm_tip('h_man_punto')?>:</td><td><input type="text" id="zm-man-punto" style="width:32em" autocomplete="off" placeholder="/mnt/user/…/carpeta"
+    data-pickroot="/mnt" data-pickfolders="true" data-pickfilter="HIDE_FILES_FILTER"></td></tr>
+</table>
+<p><input type="button" value="<?=zm_h(zm('man_anadir'))?>" onclick="zm.accion({cmd:'manual_anade', archivo:$('#zm-man-archivo').val(), punto:$('#zm-man-punto').val()}, this, 5000)">
+<span id="zm-msg"></span></p>
+<script>$(function(){ $('#zm-man-archivo, #zm-man-punto').fileTreeAttach(); });</script>

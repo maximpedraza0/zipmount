@@ -1,0 +1,115 @@
+# mensajes.tsv — notificaciones y log de zipmount.sh, cola.sh y comprime.py, en inglés y castellano.
+# Formato: clave<TAB>inglés<TAB>castellano. Los %s se rellenan en orden (printf / %); un % literal es %%.
+# El idioma es el de la webGUI de unRAID (/boot/config/plugins/dynamix/dynamix.cfg, locale=es_* → castellano).
+ram_en_uso	ratarmount was reinstalled, but the copy in RAM is in use; keeping it	ratarmount reinstalado, pero la copia en RAM está en uso; sigo con ella
+ram_copio	copying ratarmount to RAM (%s)	copio ratarmount a RAM (%s)
+a_ram_t	ratarmount not in RAM	ratarmount fuera de RAM
+a_ram	Could not copy it to %s; using it from %s (slower).	No pude copiarlo a %s; lo uso desde %s (más lento).
+desm_perezoso	  normal unmount failed on %s; lazy unmount	  desmontaje normal fallido en %s; desmontaje perezoso
+a_uso_t	cannot unmount: in use	no se puede desmontar: en uso
+a_uso	%s (%s) is still mounted and in use; it will be removed on a later scan.	%s (%s) sigue montado y en uso; lo quito en otra pasada.
+retira	%s: unmounting %s	%s: desmonto %s
+m_desaparecido	archive gone (%s)	comprimido desaparecido (%s)
+m_excluido	archive excluded (%s)	comprimido excluido (%s)
+m_manual_quitado	manual mount removed from the list	montaje manual quitado de la lista
+v_indice	  central directory unreadable	  índice central ilegible
+v_falla	  %s fails	  %s falla
+v_lista	  %s cannot list it	  %s no puede listarlo
+a_comp_t	archive with compression	comprimido con compresión
+a_comp	%s: %s large compressed files; seeking will be slow. Better «zip -0».	%s: %s ficheros grandes comprimidos; los saltos irán lentos. Mejor «zip -0».
+roto	mount broken at %s; redoing it	montaje roto en %s; se rehace
+cambiando	changed and still changing, waiting: %s	cambiado y aún cambiando, espero: %s
+a_cambiado_uso_t	archive changed but in use	comprimido cambiado pero en uso
+a_cambiado_uso	%s has changed; %s is in use (something playing?). Retrying on the next scan.	%s ha cambiado; %s está en uso (¿algo reproduciéndose?). Lo reintento en la próxima pasada.
+cambiado	changed: %s; unmounting to mount it again	cambiado: %s; desmonto para volver a montar
+copiandose	still being copied, waiting: %s	copiándose todavía, espero: %s
+a_conflicto_t	name conflict	conflicto de nombres
+a_conflicto	%s would be mounted at %s, but it exists and is not empty; left untouched. If it is that folder's zip, use «Replace folder» in zipmount › Status.	%s se montaría en %s, pero ya existe y no está vacío; no lo toco. Si es el zip de esa carpeta, usa «Replace folder» en zipmount › Status.
+a_danado_t	damaged archive	comprimido dañado
+a_danado	%s fails verification; not mounted.	%s no supera la verificación; no lo monto.
+monto	mounting: %s → %s	monto: %s → %s
+a_fallo_t	could not mount	no se pudo montar
+a_fallo	%s (see %s)	%s (ver %s)
+a_dup_t	two archives, one name	dos comprimidos, un mismo nombre
+a_dup	%s and %s would both go to %s; mounting only the second.	%s y %s irían a %s; monto solo el segundo.
+a_man_t	manual mount without archive	montaje manual sin comprimido
+a_man	%s does not exist	No existe %s
+otra_pasada	another scan is running; leaving	otra pasada en curso; salgo
+a_ratar_t	ratarmount missing	falta ratarmount
+a_ratar	Cannot find %s	No encuentro %s
+no_existe	does not exist: %s	no existe: %s
+a_montados_t	%s mounted	%s montado(s)
+a_auto_t	%s has autostart	%s con autoarranque
+a_auto	%s uses %s and unRAID starts it by itself: it may see empty folders before the mounts. Turn its autostart off (Docker tab or zipmount › Status).	%s usa %s y unRAID lo arranca solo: puede ver carpetas vacías antes del montaje. Quítale el autoarranque (pestaña Docker o zipmount › Status).
+a_prop_t	%s without propagation	%s sin propagación
+a_prop	The volume of %s that contains %s is not «Slave»: it will not see what is mounted while it runs. In its template: Access Mode «Read/Write - Slave».	El volumen de %s que contiene %s no es «Slave»: no verá lo que se monte con él en marcha. En su plantilla: Access Mode «Read/Write - Slave».
+auto_quitado	autostart of %s turned off	quitado el autoarranque de %s
+arranque	== startup	== arranque
+a_lento_t	slow mounts	montajes lentos
+a_lento	After %ss still mounting archives; starting the containers anyway.	Tras %ss aún monto comprimidos; arranco los contenedores igualmente.
+montajes_listos	  mounts ready in %s s	  montajes listos en %s s
+cont_consultados	  containers checked in %s s	  contenedores consultados en %s s
+arranco	starting %s	arranco %s
+a_no_arranca_t	%s does not start	%s no arranca
+a_no_arranca	docker start %s failed	docker start %s ha fallado
+arranque_fin	== startup finished	== arranque terminado
+corto_compresion	stopping the running compression (%s); it resumes at startup	interrumpo la compresión en curso (%s); seguirá al arrancar
+compresion_mato	  the compression did not stop in 60 s; killing it	  la compresión no terminó en 60 s; la mato
+cola_retomo	compressions left in the queue: resuming them	quedan compresiones en la cola: la retomo
+parada	== shutdown	== parada
+paro	stopping %s	paro %s
+desmonto	unmounting %s	desmonto %s
+quedaban	leftover ratarmount processes; terminated	quedaban procesos de ratarmount; terminados
+parada_fin	== shutdown finished	== parada terminada
+excluido	excluded: %s	excluido: %s
+incluido	included again: %s	incluido de nuevo: %s
+e_no_existe	does not exist: %s	no existe: %s
+e_se_montaria	it would be mounted at %s, not at %s	se montaría en %s, no en %s
+e_excluido	excluded: %s	excluido: %s
+e_otra_pasada	another scan is running	otra pasada en curso
+c_hecho_t	compressed %s	comprimido %s
+c_sin_espacio_t	no space for %s	sin espacio para %s
+c_sin_espacio	It does not fit on any disk; see %s	No cabe en ningún disco; ver %s
+c_error_t	error compressing %s	error comprimiendo %s
+c_ver	See %s	Ver %s
+c_interrumpido	  (interrupted by the array stop; still in the queue)	  (interrumpido por la parada del array; sigue en la cola)
+p_montada_sin_zip	  %s: mounted, but from an unknown zip; skipped	  %s: montada, pero no sé de qué zip; se salta
+p_vuelta_atras	  rolled back: %s is as it was; the verified zip stays at %s	  vuelta atrás: %s sigue como estaba; el zip verificado queda en %s
+p_sustituido	  original deleted; %s is now the mounted zip (no gap)	  original borrado; %s es ahora el zip montado (sin hueco)
+p_sin_original	ERROR: no original folder to replace for %s (%s)	ERROR: no hay carpeta original que sustituir para %s (%s)
+p_error	ERROR: %s	ERROR: %s
+p_hecho	Done	Hecho
+p_sin_zipmount	Warning: %s not found; not checking where each zip will be mounted	Aviso: no encuentro %s; no compruebo dónde se montará cada zip
+p_fuera	Outside the season folders (left untouched): %s	Fuera de las temporadas (no se tocan): %s
+p_existe	%s: already exists, skipped	%s: ya existe, se salta
+p_vacia	%s: empty folder, skipped	%s: carpeta vacía, se salta
+p_plan	%s → %s: %s files, %s	%s → %s: %s ficheros, %s
+p_reusa	 (reuses %s)	 (reaprovecha %s)
+p_ya_temporadas	Already compressed one zip per season: nothing to do (for a single zip, use --formato completa)	Ya está comprimida por temporadas: nada que hacer (para un único zip, usa --formato completa)
+p_nada	Nothing to do	Nada que hacer
+p_total	Total %s; the largest zip needs %s, free %s	Total %s; el zip mayor necesita %s, libre %s
+p_en_uso	ERROR: %s is in use (something playing?); try again later	ERROR: %s está en uso (¿algo reproduciéndose?); vuelve a intentarlo luego
+p_escribiendo	Writing %s	Escribiendo %s
+p_escrito	  written in %s s (%s/s)	  escrito en %s s (%s/s)
+p_verificado	  verified in %s s	  verificado en %s s
+p_cancelado	Cancelled	Cancelado
+p_parcial_borrado	  partial file deleted: %s	  borrado el parcial %s
+f_completa_sin_temporadas	the single-zip format needs season folders (T1, Season 1…)	el formato de zip único necesita carpetas de temporada (T1, Season 1…)
+f_nombre_distinto	zipmount would mount %s at «%s», not at «%s». Check the words removed from names or the folder name.	zipmount montaría %s en «%s», no en «%s». Revisa las palabras que se quitan del nombre o el nombre de la carpeta.
+f_sin_espacio	there is not enough space on any disk for the largest zip (plus a 2 GB margin)	no hay espacio en ningún disco para el zip mayor (más 2 GB de margen)
+f_ocupado	%s is in use (something playing?); try again later	%s está en uso (¿algo reproduciéndose?); vuelve a intentarlo luego
+r_contenido	%s: different contents (missing %s, extra %s, different size %s)	%s: contenido distinto (faltan %s, sobran %s, tamaño distinto %s)
+r_utf8	%s: %s without the UTF-8 flag	%s: %s sin la marca UTF-8
+r_entradas	%s: entries differ from the expected ones	%s: entradas distintas de las esperadas
+r_tam_zip	%s: size differs from the original zip	%s: tamaño distinto del zip original
+r_tapado	could not remove the covered mount %s: %s	no pude retirar el montaje tapado %s: %s
+r_ya_montaje	%s is already a mount	%s ya es un montaje
+r_no_monta	zipmount could not mount %s: %s	zipmount no pudo montar %s: %s
+r_no_coincide	the mount of %s does not match the original	el montaje de %s no coincide con el original
+z_sust_borrado	replace: %s is now the zip %s; deleted %s files of the old folder (%s)	sustituir: %s es ahora el zip %s; borrados %s ficheros de la carpeta antigua (%s)
+z_sust_nuevos	  episodes only in the zip (%s): %s	  capítulos que solo están en el zip (%s): %s
+z_sust_distinto	[warning] replace: %s does not match %s; nothing was touched	[warning] sustituir: %s no coincide con %s; no se ha tocado nada
+z_faltan	  missing in the zip (%s): %s	  faltan en el zip (%s): %s
+z_sobran	  only in the zip (%s): %s	  sobran en el zip (%s): %s
+z_sin_numero	  videos without season/episode in the folder (%s): %s	  vídeos de la carpeta sin temporada/episodio (%s): %s
+z_sin_videos	  the folder has no videos to compare by episode	  la carpeta no tiene vídeos para comparar por capítulos

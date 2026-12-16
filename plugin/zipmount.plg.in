@@ -1,0 +1,73 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name      "zipmount">
+<!ENTITY author    "Max Pedraza">
+<!ENTITY version   "@VERSION@">
+<!ENTITY launch    "Utilities/ZipMount">
+<!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
+<!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
+<!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
+<!ENTITY cfgdir    "/boot/config/plugins/&name;">
+<!ENTITY tarball   "&cfgdir;/&name;-&version;.tgz">
+<!ENTITY ratver    "1.3.0">
+<!ENTITY appimage  "&cfgdir;/ratarmount-&ratver;-x86_64.AppImage">
+]>
+
+<PLUGIN
+  name="&name;"
+  author="&author;"
+  version="&version;"
+  launch="&launch;"
+  pluginURL="&pluginURL;"
+  support="&gitURL;/issues"
+  icon="file-archive-o"
+  min="6.12.0">
+
+<CHANGES>
+### @VERSION@
+- First public release.
+- Mounts zip/rar/7z/tar archives found in the watched folders as read-only folders
+  (ratarmount), including nested archives; starts the chosen containers after mounting
+  and stops them before unmounting when the array stops.
+- Compress tab: one zip per season or a single zip, verified, in a persistent queue.
+- Gapless "Replace folder" (same files, or the same episodes in another version).
+- Manual mounts, exclusions, English and Spanish web UI.
+</CHANGES>
+
+<!-- ratarmount (AppImage) stays on the flash; instala.sh extracts it to RAM on every boot:
+     run from /mnt/user every Python import goes through shfs (107 s vs 5 s to mount). -->
+<FILE Name="&appimage;">
+  <URL>https://github.com/mxmlnkn/ratarmount/releases/download/v&ratver;/ratarmount-&ratver;-x86_64.AppImage</URL>
+  <SHA256>4d11bb8f8c41d838731179df5a5eea5202d9490bdd80fd8dd483ce5cc3def663</SHA256>
+</FILE>
+
+<!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
+<FILE Name="&tarball;">
+  <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
+  <SHA256>@SHA256@</SHA256>
+</FILE>
+
+<FILE Run="/bin/bash">
+<INLINE>
+set -e
+rm -rf "&plugdir;"
+mkdir -p "&plugdir;"
+tar --warning=no-timestamp -xzf "&tarball;" -C "&plugdir;"
+# Drop older trees and AppImages so a stale one is never deployed again.
+find "&cfgdir;" -maxdepth 1 -name '&name;-*.tgz' ! -name "$(basename "&tarball;")" -print -delete
+find "&cfgdir;" -maxdepth 1 -name 'ratarmount-*.AppImage' ! -name "$(basename "&appimage;")" -print -delete
+bash "&plugdir;/scripts/instala.sh"
+echo "[&name;] ready: Utilities &#8594; zipmount"
+</INLINE>
+</FILE>
+
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+[ -f "&plugdir;/scripts/quita.sh" ] &amp;&amp; bash "&plugdir;/scripts/quita.sh"
+rm -rf "&plugdir;"
+rm -f "&cfgdir;"/&name;-*.tgz
+echo "[&name;] removed (zipmount.cfg and the AppImage are kept in &cfgdir;)"
+</INLINE>
+</FILE>
+
+</PLUGIN>

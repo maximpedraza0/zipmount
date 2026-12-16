@@ -1,0 +1,5 @@
+#!/bin/bash
+# Evento de unRAID: se van a parar los servicios para detener el array. Síncrono a propósito:
+# unRAID espera a que paremos los contenedores y desmontemos antes de desmontar los discos.
+bash /usr/local/emhttp/plugins/zipmount/scripts/zipmount.sh para
+exit 0

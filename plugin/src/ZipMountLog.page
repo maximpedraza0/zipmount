@@ -1,0 +1,13 @@
+Menu="ZipMount:7"
+Title="Log"
+Tag="file-text-o"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/comun.php';
+$zcfg = zm_cfg();
+$log  = $zcfg['LOG'] ?? '/var/log/zipmount.log';
+$txt  = is_readable($log) ? (string)shell_exec('tail -n 300 ' . zm_arg($log)) : '';
+?>
+<p><?=zm_h(zm('log_intro', $log))?></p>
+<pre style="max-height:70vh; overflow:auto; white-space:pre-wrap"><?=$txt === '' ? zm_h(zm('log_vacio')) : zm_h($txt)?></pre>
+<input type="button" value="<?=zm_h(zm('actualizar'))?>" onclick="location.reload()">

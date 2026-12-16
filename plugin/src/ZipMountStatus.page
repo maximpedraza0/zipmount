@@ -1,0 +1,110 @@
+Menu="ZipMount:1"
+Title="Status"
+Tag="file-archive-o"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg    = zm_cfg();
+$lista   = zm_lista();
+$arrayOn = (($var['mdState'] ?? '') === 'STARTED');
+$ratar   = $zcfg['RATARMOUNT'] ?? '';
+$nmont   = count(array_filter($lista, fn($e) => $e['estado'] === 'montado'));
+$total   = array_sum(array_column($lista, 'tamano'));
+$cts     = zm_contenedores();
+$arr     = zm_orden_arranque($zcfg, $cts);
+foreach ($arr as $n) if (!isset($cts[$n])) $cts[$n] = ['nombre' => $n, 'corre' => trim((string)shell_exec('docker inspect -f "{{.State.Running}}" ' . zm_arg($n) . ' 2>/dev/null')) === 'true',
+                                                      'auto' => null, 'prop' => null, 'carpeta' => ''];
+function zm_rel($ruta, $carpetas) {
+	foreach ($carpetas as $c) if (strpos($ruta, rtrim($c, '/') . '/') === 0) return substr($ruta, strlen(rtrim($c, '/')) + 1);
+	return $ruta;
+}
+?>
+<?if (!$arrayOn):?><div class="zm-aviso"><?=zm_h(zm('array_parado'))?></div><?endif;?>
+<?if (!is_executable($ratar)):?><div class="zm-aviso"><?=zm_h(zm('sin_ratar', $ratar))?></div><?endif;?>
+<?if (!$zcfg['CARPETAS_SERIES'] && !$zcfg['MONTAJES_MANUALES']):?><div class="zm-aviso"><?=zm_h(zm('sin_carpetas'))?></div><?endif;?>
+
+<div class="title"><span class="left"><i class="fa fa-file-archive-o title"></i><?=zm_h(zm('montajes'))?></span></div>
+<table class="tablesorter shift zm-tabla">
+<thead><tr><th><?=zm_h(zm('archivo'))?></th><th><?=zm_h(zm('punto'))?></th><th><?=zm_h(zm('tamano'))?></th>
+<th><?=zm_h(zm('estado'))?></th><th><?=zm_h(zm('acciones'))?></th></tr></thead>
+<tbody>
+<?if (!$lista):?><tr><td colspan="5"><?=zm_h(zm('nada'))?></td></tr><?endif;?>
+<?foreach ($lista as $e):
+	$st = $e['estado']; $man = $e['origen'] === 'manual';
+	$tip = in_array($st, ['pendiente','parado','conflicto','excluido','falta']) ? zm('tip_'.$st) : '';
+	$ja = zm_js($e['archivo']); $jp = zm_js($e['punto']); ?>
+<tr>
+  <td><?=zm_h($man ? $e['archivo'] : zm_rel($e['archivo'], $zcfg['CARPETAS_SERIES']))?>
+      <?if ($man):?><span class="zm-man">(<?=zm_h(zm('manual'))?>)</span><?endif;?></td>
+  <td><?=zm_h($man ? $e['punto'] : zm_rel($e['punto'], $zcfg['CARPETAS_SERIES']))?></td>
+  <td><?=zm_h(zm_tamano($e['tamano']))?></td>
+  <td><span class="zm-st zm-<?=$st?>" title="<?=zm_h($tip)?>"><?=zm_h(zm('st_'.$st))?></span></td>
+  <td>
+  <?if ($st === 'montado'):?>
+    <input type="button"<?=zm_titulo('h_b_desmontar')?> value="<?=zm_h(zm('desmontar'))?>" onclick='zm.confirma(<?=zm_js(zm('desmontar'))?>, <?=zm_js(zm('confirma_desm', $e['punto']))?>, {cmd:"desmonta", ruta:<?=zm_js($e['punto'])?>}, 300)'>
+  <?elseif (!in_array($st, ['conflicto','excluido','falta']) && $arrayOn):?>
+    <input type="button"<?=zm_titulo('h_b_montar')?> value="<?=zm_h(zm('montar'))?>" onclick="zm.accion({cmd:'monta', ruta:<?=$ja?>}, this, 300)">
+  <?endif;?>
+  <?if ($st === 'conflicto' && !$man && preg_match('/\.zip$/i', $e['archivo'])):?>
+    <input type="button"<?=zm_titulo('h_b_sustituir')?> value="<?=zm_h(zm('sustituir'))?>" onclick='zmSustituye(this, <?=zm_js($e['archivo'])?>, <?=zm_js($e['punto'])?>)'>
+  <?endif;?>
+  <?if (!$man && $st === 'excluido'):?>
+    <input type="button"<?=zm_titulo('h_b_incluir')?> value="<?=zm_h(zm('incluir'))?>" onclick="zm.accion({cmd:'incluye', ruta:<?=$ja?>}, this, 5000)">
+  <?elseif (!$man):?>
+    <input type="button"<?=zm_titulo('h_b_excluir')?> value="<?=zm_h(zm('excluir'))?>" onclick='zm.confirma(<?=zm_js(zm('excluir'))?>, <?=zm_js(zm('confirma_excl', $e['archivo']))?>, {cmd:"excluye", ruta:<?=zm_js($e['archivo'])?>}, 5000)'>
+  <?endif;?>
+  </td>
+</tr>
+<?endforeach;?>
+</tbody>
+</table>
+<p><?=zm_h(zm('resumen', count($lista), $nmont, zm_tamano($total)))?>
+<input type="button"<?=zm_titulo('h_b_escanear')?> value="<?=zm_h(zm('escanear'))?>" onclick="zm.accion({cmd:'escanea'}, this, 5000)" <?=$arrayOn?'':'disabled'?>>
+<input type="button" value="<?=zm_h(zm('actualizar'))?>" onclick="location.reload()">
+<span id="zm-msg"></span></p>
+
+<div class="title"><span class="left"><i class="fa fa-cubes title"></i><?=zm_h(zm('ct_titulo'))?></span></div>
+<p class="zm-ayuda"><?=zm_h(zm('ct_estado_intro'))?></p>
+<table class="tablesorter shift zm-tabla">
+<thead><tr><th><?=zm_h(zm('ct_nombre'))?></th><th><?=zm_h(zm('ct_usa'))?></th><th><?=zm_h(zm('estado'))?></th>
+<th><?=zm_h(zm('ct_auto'))?></th><th><?=zm_h(zm('ct_prop'))?></th><th><?=zm_h(zm('ct_arranca'))?></th></tr></thead>
+<tbody>
+<?if (!$cts):?><tr><td colspan="6"><?=zm_h(zm('ct_ninguno'))?></td></tr><?endif;?>
+<?foreach ($cts as $n => $c): $pos = array_search($n, $arr, true); ?>
+<tr>
+  <td><b><?=zm_h($n)?></b></td>
+  <td><?=$c['carpeta'] !== '' ? zm_h($c['carpeta']) : '<span class="zm-ayuda">' . zm_h(zm('ct_no_usa')) . '</span>'?></td>
+  <td><span class="zm-st zm-<?=$c['corre'] ? 'ok' : 'gris'?>"><?=zm_h(zm($c['corre'] ? 'corre' : 'parado'))?></span></td>
+  <td><?if ($c['auto'] === true):?><span class="zm-st zm-mal" title="<?=zm_h(zm('ct_auto_on'))?>"><i class="fa fa-exclamation-triangle"></i> <?=zm_h(zm('ct_auto_si'))?></span>
+        <input type="button"<?=zm_titulo('h_b_quita_auto')?> value="<?=zm_h(zm('ct_quita_auto'))?>" onclick="zm.accion({cmd:'quita_auto', ruta:<?=zm_js($n)?>}, this, 300)">
+      <?elseif ($c['auto'] === false):?><span class="zm-st zm-ok"><?=zm_h(zm('ct_auto_off'))?></span><?endif;?></td>
+  <td><?if ($c['prop'] === true):?><span class="zm-st zm-ok"><?=zm_h(zm('ct_prop_ok'))?></span>
+      <?elseif ($c['prop'] === false):?><span class="zm-st zm-mal" title="<?=zm_h(zm('ct_prop_no'))?>"><i class="fa fa-exclamation-triangle"></i> <?=zm_h(zm('ct_prop_mal'))?></span><?endif;?></td>
+  <td><?=$pos !== false ? zm_h(zm('ct_si_orden', $pos + 1)) : '<span class="zm-ayuda">' . zm_h(zm('no')) . '</span>'?></td>
+</tr>
+<?endforeach;?>
+</tbody>
+</table>
+
+<script>
+/* «Sustituir carpeta»: primero compara (monta, compara y desmonta, sin tocar nada) y, según salga,
+ * pregunta antes de borrar (mismos ficheros / mismos capítulos) o avisa de que no coincide (detalle en Log). */
+var zmTS = <?=json_encode(['titulo' => zm('sustituir'), 'comprobando' => zm('comprobando'), 'identico' => zm('sust_identico'),
+  'capitulos' => zm('sust_capitulos'), 'distinto' => zm('sust_distinto')], JSON_UNESCAPED_UNICODE)?>;
+function zmFmt(t, a) { var i = 0; return t.replace(/%s/g, function() { return a[i++]; }); }
+function zmSustituye(boton, zip, punto) {
+  boton.disabled = true;
+  swal({title: zmTS.titulo, text: zmTS.comprobando, showConfirmButton: false});
+  $.post('/plugins/zipmount/include/accion.php', {cmd:'comprueba_sust', ruta:zip, csrf_token:zm.csrf}, function(r) {
+    boton.disabled = false;
+    if (!r.ok) { swal({title: zmTS.titulo, text: r.msg, type: 'error'}); return; }
+    var c = r.comp;
+    if (c.resultado === 'distinto') { swal({title: zmTS.titulo, text: zmFmt(zmTS.distinto, [punto]), type: 'error'}); return; }
+    var texto = c.resultado === 'identico' ? zmFmt(zmTS.identico, [punto, c.ficheros, c.tamano_h])
+              : zmFmt(zmTS.capitulos, [punto, c.n_orig, c.n_orig, c.sobran.length, c.ficheros, c.tamano_h]);
+    swal({title: zmTS.titulo, text: texto, type: 'warning', showCancelButton: true}, function() {
+      zm.accion({cmd:'sustituye', ruta:zip, modo:c.resultado}, null, 300);
+    });
+  }, 'json').fail(function(x) { boton.disabled = false; swal({title: zmTS.titulo, text: 'HTTP ' + x.status, type: 'error'}); });
+}
+</script>

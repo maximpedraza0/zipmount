@@ -1,0 +1,47 @@
+Menu="ZipMount:2"
+Title="Folders"
+Tag="folder-open"
+---
+<?PHP
+require_once '/usr/local/emhttp/plugins/zipmount/include/cabecera.php';
+$zcfg = zm_cfg();
+?>
+<form id="zm-form" onsubmit="return zm.guarda(this)">
+<input type="hidden" name="seccion" value="carpetas">
+<div class="title"><span class="left"><i class="fa fa-folder-open title"></i><?=zm_h(zm('aj_carpetas'))?></span></div>
+<p class="zm-ayuda"><?=zm_h(zm('aj_carpetas_h'))?></p>
+<table class="tablesorter shift zm-tabla" id="zm-carpetas">
+<thead><tr><th><?=zm_h(zm('col_carpeta'))?><?=zm_tip('h_carpeta')?></th><th><?=zm_h(zm('col_prof'))?><?=zm_tip('h_prof')?></th>
+<th><?=zm_h(zm('col_palabras'))?><?=zm_tip('h_palabras')?></th><th><?=zm_h(zm('col_renombra'))?><?=zm_tip('h_renombra')?></th><th></th></tr></thead>
+<tbody>
+<?foreach (($zcfg['CARPETAS_SERIES'] ?: ['']) as $i => $c):?>
+<tr>
+  <td><input type="text" name="carpeta[]" value="<?=zm_h($c)?>" style="width:28em" placeholder="/mnt/user/…"></td>
+  <td><input type="number" name="prof[]" min="0" max="5" value="<?=zm_h($zcfg['CARPETA_PROF'][$i] ?? '')?>" placeholder="<?=zm_h(zm('global'))?>" style="width:6em"></td>
+  <td><input type="text" name="palabras[]" value="<?=zm_h($zcfg['CARPETA_PALABRAS'][$i] ?? '')?>" placeholder="<?=zm_h(zm('global'))?>"></td>
+  <td><input type="text" name="renombra[]" value="<?=zm_h($zcfg['CARPETA_RENOMBRA'][$i] ?? '')?>" placeholder="T1"></td>
+  <td><a href="#" onclick="zmQuitaFila(this); return false;" title="<?=zm_h(zm('quitar'))?>"><i class="fa fa-trash"></i></a></td>
+</tr>
+<?endforeach;?>
+</tbody>
+</table>
+<input type="button" value="<?=zm_h(zm('anadir_carpeta'))?>" onclick="zmFila()">
+<p class="zm-ayuda"><?=zm_h(zm('renombra_h'))?></p>
+
+<div class="title"><span class="left"><i class="fa fa-ban title"></i><?=zm_h(zm('aj_excluir'))?><?=zm_tip('h_excluir')?></span></div>
+<p class="zm-ayuda"><?=zm_h(zm('aj_excluir_h'))?></p>
+<textarea name="EXCLUIR" rows="3" style="width:40em"><?=zm_h(implode("\n", $zcfg['EXCLUIR']))?></textarea>
+
+<p><input type="submit" value="<?=zm_h(zm('guardar'))?>"> <span id="zm-msg"></span></p>
+</form>
+<script>
+function zmQuitaFila(a) {   // la última fila se vacía en vez de borrarse (hace de plantilla)
+  var f = $(a).closest('tr');
+  if ($('#zm-carpetas tbody tr').length > 1) f.remove(); else f.find('input').val('');
+}
+function zmFila() {
+  var f = $('#zm-carpetas tbody tr:last').clone();
+  f.find('input').val('');
+  $('#zm-carpetas tbody').append(f);
+}
+</script>
