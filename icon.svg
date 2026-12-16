@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- zipmount: a folder with a zip running down it -->
+  <path d="M24 64a16 16 0 0 1 16-16h56l20 20h100a16 16 0 0 1 16 16v116a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16z" fill="#f28c28"/>
+  <path d="M24 92h208v108a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16z" fill="#ffa940"/>
+  <g fill="#5a3410">
+    <rect x="120" y="92" width="16" height="12"/><rect x="120" y="116" width="16" height="12"/>
+    <rect x="120" y="140" width="16" height="12"/><rect x="120" y="164" width="16" height="12"/>
+    <rect x="136" y="104" width="16" height="12"/><rect x="136" y="128" width="16" height="12"/>
+    <rect x="136" y="152" width="16" height="12"/>
+    <rect x="114" y="182" width="44" height="26" rx="6"/>
+  </g>
+  <rect x="124" y="188" width="24" height="10" rx="3" fill="#ffd591"/>
+</svg>

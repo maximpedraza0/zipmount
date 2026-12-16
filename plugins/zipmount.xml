@@ -1,0 +1,13 @@
+<Plugin>
+  <Name>zipmount</Name>
+  <Overview>Mount zip / rar / 7z / tar archives as read-only folders (ratarmount, FUSE) so Plex, Jellyfin, Emby or any container sees their contents as plain files: keep a TV show as one zip per show or per season and the media server still sees Show/Season/Episode.mkv. Watched folders are scanned every 5 minutes, nested archives (a single zip with one zip per season) are shown as folders, and the containers using them are started only after everything is mounted. A Compress tab turns folders into uncompressed, verified zips in a persistent queue, and "Replace folder" swaps a folder for its archive without a gap, comparing files or episodes first. English and Spanish web UI.</Overview>
+  <PluginURL>https://github.com/maximpedraza0/zipmount/raw/main/plugin/zipmount.plg</PluginURL>
+  <PluginAuthor>maximpedraza0</PluginAuthor>
+  <Support>https://github.com/maximpedraza0/zipmount/issues</Support>
+  <Project>https://github.com/maximpedraza0/zipmount</Project>
+  <ReadMe>https://raw.githubusercontent.com/maximpedraza0/zipmount/main/README.md</ReadMe>
+  <Category>Tools:Utilities MediaServer:Other</Category>
+  <MinVer>6.12.0</MinVer>
+  <Icon>https://raw.githubusercontent.com/maximpedraza0/zipmount/main/icon.svg</Icon>
+  <License>MIT</License>
+</Plugin>

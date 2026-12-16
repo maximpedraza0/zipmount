@@ -1,0 +1,9 @@
+<CommunityApplications>
+  <Profile>
+zipmount is an Unraid plugin that mounts zip / rar / 7z / tar archives as ordinary read-only folders (with ratarmount), so Plex, Jellyfin, Emby or any other container sees their contents as if they had never been compressed. It also compresses folders (one zip per season or a single zip) and replaces a folder with its archive without a gap, so media servers never see the folder empty.
+
+Support: please open an issue at https://github.com/maximpedraza0/zipmount/issues and attach /var/log/zipmount.log (also shown in the plugin's Log tab).
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/maximpedraza0/zipmount/main/icon.svg</Icon>
+  <WebPage>https://github.com/maximpedraza0/zipmount</WebPage>
+</CommunityApplications>
