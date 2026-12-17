@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.17e">
+<!ENTITY version   "2026.12.17g">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -24,6 +24,9 @@
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.17g
+- Status and Containers: compact rows (smaller buttons, less padding), so long lists fit on screen.
+
 ### 2026.12.17e
 - Compress: the single-zip format now works on folders without season subfolders (e.g. a
   miniseries with the episodes loose): the whole folder goes into one zip, mounted on the same
@@ -65,7 +68,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>00f3659d5dd101362f28d6f272ac1cbe16820671cc2f9de24848172e573e248d</SHA256>
+  <SHA256>ab4bd889bb9b4afd8b954953789e9a8a1747eb95f4fd5e685825e82377bc9b31</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">
