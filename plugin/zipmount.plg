@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.17d">
+<!ENTITY version   "2026.12.17e">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -24,6 +24,11 @@
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.17e
+- Compress: the single-zip format now works on folders without season subfolders (e.g. a
+  miniseries with the episodes loose): the whole folder goes into one zip, mounted on the same
+  path, instead of an error.
+
 ### 2026.12.17d
 - Compress: after a job is added to the queue the form goes back to its initial state (folder,
   list, format, verify and delete originals), so nothing carries over to the next job.
@@ -60,7 +65,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>0f1d6c749bbc2bafffad0b0ebf9d3285ead8b8930ccde4db644410ea491d3708</SHA256>
+  <SHA256>00f3659d5dd101362f28d6f272ac1cbe16820671cc2f9de24848172e573e248d</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">
