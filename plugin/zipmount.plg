@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.16g">
+<!ENTITY version   "2026.12.17b">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -24,6 +24,13 @@
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.17b
+- Fix: the 5-minute scan could run during boot before the user shares were mounted and create
+  /mnt/user/appdata/zipmount, which made Unraid skip mounting /mnt/user (shares missing, containers
+  seeing empty folders). Nothing is ever created under /mnt unless that path is really mounted.
+- Startup now waits for the user shares (up to the configured time) before mounting and starting
+  containers; if they never appear, it sends an alert and starts no container.
+
 ### 2026.12.16g
 - First public release.
 - Mounts zip/rar/7z/tar archives found in the watched folders as read-only folders
@@ -44,7 +51,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>3cc406f07118608a29545b3243923fac917a88d67e32bf7e8b243e5c76fb79f5</SHA256>
+  <SHA256>73cd612ac31c6ec547463eab9cc49239fe4f15799464da18dc2f0ca42a184097</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">
