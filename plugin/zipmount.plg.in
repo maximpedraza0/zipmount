@@ -25,6 +25,11 @@
 
 <CHANGES>
 ### @VERSION@
+- Safer guard: nothing under /mnt is touched unless the array is fully started (fsState
+  "Started") AND that path's share/disk is really mounted (Unassigned Devices paths only need
+  their own mount). Covers array starting and stopping too.
+
+### 2026.12.17b
 - Fix: the 5-minute scan could run during boot before the user shares were mounted and create
   /mnt/user/appdata/zipmount, which made Unraid skip mounting /mnt/user (shares missing, containers
   seeing empty folders). Nothing is ever created under /mnt unless that path is really mounted.

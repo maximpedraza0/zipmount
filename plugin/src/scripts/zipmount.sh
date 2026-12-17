@@ -390,19 +390,24 @@ manuales() {
 	(( SIMULA )) || printf '%s\n' "${nuevos[@]}" > "$reg"
 }
 
-# ¿Está montado el sistema de ficheros del que cuelga RUTA? Mientras el array está parado o arrancando,
-# /mnt/user (y /mnt/diskN, los pools…) son simples carpetas en RAM: crear algo ahí hace que unRAID se
-# salte el montaje de las carpetas compartidas (shfs). Por eso NUNCA se crea nada bajo /mnt si su
-# raíz no está montada. Raíz: /mnt/X, o /mnt/disks|remotes/X (Unassigned Devices). Fuera de /mnt: sí.
+# ¿Se puede tocar RUTA? Mientras el array está parado, arrancando o parando, /mnt/user (y /mnt/diskN,
+# los pools…) son simples carpetas en RAM: crear algo ahí hace que unRAID se salte el montaje de las
+# carpetas compartidas (shfs). Por eso NUNCA se crea nada bajo /mnt si no se cumplen las dos cosas:
+#   1. el array arrancado del todo (fsState="Started"), salvo en /mnt/disks|remotes (Unassigned
+#      Devices, que no dependen del array);
+#   2. la raíz de la ruta montada de verdad: /mnt/X, o /mnt/disks|remotes/X. No basta con 1: el
+#      17-dic-2026 unRAID dio el array por arrancado con /mnt/user sin montar.
+# Fuera de /mnt: siempre sí.
 raiz_montada() {
 	local c
 	IFS=/ read -r -a c <<< "$1"
 	[ "${c[1]:-}" = mnt ] && [ -n "${c[2]:-}" ] || return 0
 	case ${c[2]} in
 		disks|remotes) [ -n "${c[3]:-}" ] && mountpoint -q "/mnt/${c[2]}/${c[3]}" ;;
-		*) mountpoint -q "/mnt/${c[2]}" ;;
+		*) array_arrancado && mountpoint -q "/mnt/${c[2]}" ;;
 	esac
 }
+array_arrancado() { grep -q '^fsState="\?Started"\?$' "${VAR_INI:-/var/local/emhttp/var.ini}" 2>/dev/null; }
 
 escanea() {
 	exec 9> "$DIR_RUN/lock"
