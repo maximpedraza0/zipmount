@@ -25,6 +25,9 @@
 
 <CHANGES>
 ### @VERSION@
+- Status and Containers: compact rows (smaller buttons, less padding), so long lists fit on screen.
+
+### 2026.12.17e
 - Compress: the single-zip format now works on folders without season subfolders (e.g. a
   miniseries with the episodes loose): the whole folder goes into one zip, mounted on the same
   path, instead of an error.
