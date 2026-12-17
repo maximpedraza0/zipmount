@@ -81,12 +81,24 @@ function zmAnaliza() {
     $('#zm-borrar-fuera').toggle(!p.vigilada);
   }, 'json');
 }
+// tras encolar, el formulario vuelve al estado inicial (para no arrastrar nada al siguiente trabajo)
+function zmReinicia() {
+  $('#zm-atajo').val(''); $('#zm-serie').val('');
+  $('input[name=zm-formato][value=temporadas]').prop('checked', true);
+  $('#zm-verificar').prop('checked', true);
+  $('#zm-borrar').prop('checked', false).prop('disabled', false); $('#zm-borrar-fuera').hide();
+  $('#zm-plan').empty(); $('#zm-encola').prop('disabled', true);
+}
 function zmEncola(boton) {
   var datos = {cmd:'encola', ruta:zmRuta(), formato:zmFormato(),
                verificar:$('#zm-verificar').is(':checked') ? 'si' : 'no', borrar:$('#zm-borrar').is(':checked') ? 'si' : 'no'};
   var envia = function() {
     datos.csrf_token = zm.csrf; boton.disabled = true;
-    $.post('/plugins/zipmount/include/accion.php', datos, function(r) { zm.msg('#zm-msg', r.msg, r.ok); if (!r.ok) boton.disabled = false; zmCola(); }, 'json');
+    $.post('/plugins/zipmount/include/accion.php', datos, function(r) {
+      zm.msg('#zm-msg', r.msg, r.ok);
+      if (r.ok) zmReinicia(); else boton.disabled = false;
+      zmCola();
+    }, 'json');
   };
   if (datos.borrar === 'si') swal({title: zmT.borrar, text: zmT.confBorrar, type: 'warning', showCancelButton: true}, envia);
   else envia();

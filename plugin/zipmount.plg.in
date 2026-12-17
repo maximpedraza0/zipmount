@@ -25,6 +25,10 @@
 
 <CHANGES>
 ### @VERSION@
+- Compress: after a job is added to the queue the form goes back to its initial state (folder,
+  list, format, verify and delete originals), so nothing carries over to the next job.
+
+### 2026.12.17c
 - Safer guard: nothing under /mnt is touched unless the array is fully started (fsState
   "Started") AND that path's share/disk is really mounted (Unassigned Devices paths only need
   their own mount). Covers array starting and stopping too.
