@@ -182,6 +182,8 @@ return [
 	'co_dentro'      => ['en' => 'Also included at the root of the zip',
 	                     'es' => 'También van a la raíz del zip'],
 	'co_reusa'       => ['en' => 'reuses (copied as they are, not recompressed)', 'es' => 'reaprovecha (se copian tal cual, sin recomprimir)'],
+	'co_completa_plana' => ['en' => 'No season folders inside: the whole folder goes into a single zip, mounted on the same path.',
+	                        'es' => 'No hay carpetas de temporada dentro: toda la carpeta va a un único zip, montado en la misma ruta.'],
 	'co_ya_por_temporadas' => ['en' => 'This folder is already compressed one zip per season. To turn it into a single zip, choose the single-zip format: its season zips are reused as they are.',
 	                     'es' => 'Esta carpeta ya está comprimida con un zip por temporada. Para tenerla en un zip único, elige ese formato: se reaprovechan sus zips tal cual.'],
 	'co_e_completa_sin_temporadas' => ['en' => 'The single-zip format needs season subfolders (T1, Season 1…) inside the folder.',

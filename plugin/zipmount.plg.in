@@ -25,6 +25,11 @@
 
 <CHANGES>
 ### @VERSION@
+- Compress: the single-zip format now works on folders without season subfolders (e.g. a
+  miniseries with the episodes loose): the whole folder goes into one zip, mounted on the same
+  path, instead of an error.
+
+### 2026.12.17d
 - Compress: after a job is added to the queue the form goes back to its initial state (folder,
   list, format, verify and delete originals), so nothing carries over to the next job.
 

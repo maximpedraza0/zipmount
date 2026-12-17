@@ -617,8 +617,10 @@ def trabajos(serie, formato, inv):
     padre, nombre = os.path.split(serie)
     temps = inv['temporadas']
     if formato == 'completa':
-        if not temps:
-            raise Fallo('completa_sin_temporadas', m('f_completa_sin_temporadas'))
+        if not temps:   # sin carpetas de temporada (miniserie con los capítulos sueltos): un zip de la carpeta
+            fich = lista_ficheros(serie)
+            return [{'tipo': 'zip', 'destino': os.path.join(padre, f'{nombre} {SUFIJO_UNICO}.zip'), 'carpeta': serie,
+                     'ficheros': fich, 'tamano': sum(x[2] for x in fich), 'n': len(fich)}]
         sueltos_f = ficheros_sueltos(serie, inv['sueltos'])
         esperado = [(f'{t["nombre"]}/{r}', tam) for t in temps
                     for r, _, tam in (t['entradas'] if 'zip' in t else t['ficheros'])] + \
@@ -656,6 +658,8 @@ def plan(serie, formato, zipmount):
         lista = trabajos(serie, formato, inv)
         if formato == 'temporadas' and not lista and inv['temporadas']:
             res['aviso'] = 'ya_por_temporadas'
+        if formato == 'completa' and not inv['temporadas']:
+            res['aviso'] = 'completa_plana'
         pendientes = []
         for t in lista:
             if os.path.exists(t['destino']):
