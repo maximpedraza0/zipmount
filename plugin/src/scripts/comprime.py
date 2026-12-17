@@ -360,8 +360,17 @@ def escribe_ficheros(zf, ficheros, prog):
                 prog.suma(len(b))
 
 
+def crea_nuevo(ruta):
+    """Abre RUTA recién creada: nunca a través de un enlace que alguien haya dejado con ese nombre."""
+    try:
+        os.unlink(ruta)
+    except FileNotFoundError:
+        pass
+    return os.fdopen(os.open(ruta, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o666), 'w+b')
+
+
 def escribe_zip(destino, ficheros, prog):
-    with zipfile.ZipFile(destino, 'w', zipfile.ZIP_STORED, allowZip64=True) as zf:
+    with crea_nuevo(destino) as sal, zipfile.ZipFile(sal, 'w', zipfile.ZIP_STORED, allowZip64=True) as zf:
         escribe_ficheros(zf, ficheros, prog)
 
 
@@ -379,7 +388,7 @@ def escribe_completa(destino, serie_nombre, temporadas, sueltos_f, prog):
     """Zip exterior con un zip por temporada dentro, escrito en un solo paso (sin ficheros
     intermedios): el zip interior se escribe en flujo dentro de la entrada del exterior, o se copia
     tal cual si la temporada ya era un zip. Los sueltos van a la raíz del exterior."""
-    with zipfile.ZipFile(destino, 'w', zipfile.ZIP_STORED, allowZip64=True) as ext:
+    with crea_nuevo(destino) as sal, zipfile.ZipFile(sal, 'w', zipfile.ZIP_STORED, allowZip64=True) as ext:
         for t in temporadas:
             prog.fase = t['nombre']
             zi = zipfile.ZipInfo(f'{serie_nombre} {t["nombre"]}.zip', time.localtime()[:6])
