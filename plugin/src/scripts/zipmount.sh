@@ -317,6 +317,7 @@ procesa() {   # FICHERO CARPETA NOMBRE
 		aviso alert "$(t a_danado_t)" "$(t a_danado "$f")" "mal:$f:$tam:$mt"
 		return
 	fi
+	raiz_montada "$mp" || { log "$(t sin_shares "$mp")"; return; }
 	if [ ! -e "$mp" ]; then hace mkdir -p -- "$mp" || return; creada=1; fi
 	log "$(t monto "$f" "$mp")"
 	if monta "$f" "$mp" "$n" $rehacer; then
@@ -389,6 +390,20 @@ manuales() {
 	(( SIMULA )) || printf '%s\n' "${nuevos[@]}" > "$reg"
 }
 
+# ¿Está montado el sistema de ficheros del que cuelga RUTA? Mientras el array está parado o arrancando,
+# /mnt/user (y /mnt/diskN, los pools…) son simples carpetas en RAM: crear algo ahí hace que unRAID se
+# salte el montaje de las carpetas compartidas (shfs). Por eso NUNCA se crea nada bajo /mnt si su
+# raíz no está montada. Raíz: /mnt/X, o /mnt/disks|remotes/X (Unassigned Devices). Fuera de /mnt: sí.
+raiz_montada() {
+	local c
+	IFS=/ read -r -a c <<< "$1"
+	[ "${c[1]:-}" = mnt ] && [ -n "${c[2]:-}" ] || return 0
+	case ${c[2]} in
+		disks|remotes) [ -n "${c[3]:-}" ] && mountpoint -q "/mnt/${c[2]}/${c[3]}" ;;
+		*) mountpoint -q "/mnt/${c[2]}" ;;
+	esac
+}
+
 escanea() {
 	exec 9> "$DIR_RUN/lock"
 	if ! flock -w 30 9; then log "$(t otra_pasada)"; return 0; fi
@@ -398,10 +413,14 @@ escanea() {
 		(( SIMULA )) || return 1
 	fi
 	MONTADOS=()
+	if ! raiz_montada "$DIR_INDICES"; then   # array parado o arrancando: no tocar nada
+		log "$(t sin_shares "$DIR_INDICES")"; flock -u 9; return 0
+	fi
 	local i
 	for i in "${!CARPETAS_SERIES[@]}"; do
 		opciones_raiz "$i"
-		if [ -d "${CARPETAS_SERIES[$i]}" ]; then recorre "${CARPETAS_SERIES[$i]%/}"
+		if ! raiz_montada "${CARPETAS_SERIES[$i]}"; then log "$(t sin_shares "${CARPETAS_SERIES[$i]}")"
+		elif [ -d "${CARPETAS_SERIES[$i]}" ]; then recorre "${CARPETAS_SERIES[$i]%/}"
 		else log "$(t no_existe "${CARPETAS_SERIES[$i]}")"; fi
 	done
 	manuales
@@ -469,6 +488,19 @@ arranque() {
 	for i in $(seq 60); do docker info >/dev/null 2>&1 && break; sleep 5; done
 	log "$(t arranque)"
 	t0=$(date +%s)
+	# Las carpetas compartidas deben estar montadas: si no, los contenedores verían carpetas vacías.
+	local r ok rs=("$DIR_INDICES" "${CARPETAS_SERIES[@]}")
+	for (( i = 0; i < MAX_ESPERA_PLEX; i += 2 )); do
+		ok=1
+		for r in "${rs[@]}"; do raiz_montada "$r" || { ok=0; break; }; done
+		(( ok )) && break
+		sleep 2
+	done
+	for r in "${rs[@]}"; do
+		raiz_montada "$r" && continue
+		aviso alert "$(t a_sin_shares_t)" "$(t a_sin_shares "$r")"
+		return 1
+	done
 	escanea & pid=$!
 	for (( i = 0; i < MAX_ESPERA_PLEX; i++ )); do kill -0 $pid 2>/dev/null || break; sleep 1; done
 	kill -0 $pid 2>/dev/null &&
@@ -630,7 +662,9 @@ marca_exclusion() {   # excluye|incluye ZIP
 	else rm -f -- "${f%/*}/.${f##*/}.nomontar"; log "$(t incluido "$f")"; fi
 }
 
-case ${1:-} in simula|nombre|lista|cfg|contenedores) ;; *) mkdir -p "$DIR_RUN" "$DIR_INDICES" 2>/dev/null ;; esac
+case ${1:-} in simula|nombre|lista|cfg|contenedores) ;; *)
+	mkdir -p "$DIR_RUN" 2>/dev/null
+	raiz_montada "$DIR_INDICES" && mkdir -p "$DIR_INDICES" 2>/dev/null ;; esac
 
 case ${1:-} in
 	nombre)   f=$(realpath -m -- "${2:?falta el comprimido}"); opciones_ruta "$f"

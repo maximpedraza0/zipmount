@@ -113,3 +113,6 @@ z_faltan	  missing in the zip (%s): %s	  faltan en el zip (%s): %s
 z_sobran	  only in the zip (%s): %s	  sobran en el zip (%s): %s
 z_sin_numero	  videos without season/episode in the folder (%s): %s	  vídeos de la carpeta sin temporada/episodio (%s): %s
 z_sin_videos	  the folder has no videos to compare by episode	  la carpeta no tiene vídeos para comparar por capítulos
+sin_shares	%s is not mounted yet (array stopped or starting): nothing is touched	%s aún no está montado (array parado o arrancando): no se toca nada
+a_sin_shares_t	shares not mounted	carpetas compartidas sin montar
+a_sin_shares	%s is still not mounted: nothing was mounted and no container was started. Check the array and the user shares.	%s sigue sin montar: no se ha montado nada ni arrancado ningún contenedor. Revisa el array y las carpetas compartidas.
