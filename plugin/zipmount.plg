@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.17b">
+<!ENTITY version   "2026.12.17c">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -24,6 +24,11 @@
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.17c
+- Safer guard: nothing under /mnt is touched unless the array is fully started (fsState
+  "Started") AND that path's share/disk is really mounted (Unassigned Devices paths only need
+  their own mount). Covers array starting and stopping too.
+
 ### 2026.12.17b
 - Fix: the 5-minute scan could run during boot before the user shares were mounted and create
   /mnt/user/appdata/zipmount, which made Unraid skip mounting /mnt/user (shares missing, containers
@@ -51,7 +56,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>73cd612ac31c6ec547463eab9cc49239fe4f15799464da18dc2f0ca42a184097</SHA256>
+  <SHA256>5889f8a87944dfdee906cdd93ab4e71fc55c6e1871349c8e6a246f5579799300</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">
