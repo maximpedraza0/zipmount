@@ -17,8 +17,8 @@ foreach (zm_lista() as $e) if ($e['origen'] === 'manual') $est[$e['punto']] = $e
 <?foreach ($zcfg['MONTAJES_MANUALES'] as $m): [$f, $p] = array_pad(explode('|', $m, 2), 2, ''); $st = $est[$p] ?? 'pendiente'; ?>
 <tr>
   <td><?=zm_h($f)?></td><td><?=zm_h($p)?></td>
-  <td><span class="zm-st zm-<?=$st?>"><?=zm_h(zm('st_'.$st))?></span></td>
-  <td><input type="button" value="<?=zm_h(zm('quitar'))?>" onclick="zm.accion({cmd:'manual_quita', ruta:<?=zm_js($p)?>}, this, 5000)"></td>
+  <td><span class="zm-st zm-<?=zm_h($st)?>"><?=zm_h(zm('st_'.$st))?></span></td>
+  <td><input type="button" value="<?=zm_h(zm('quitar'))?>" onclick="zm.accion({cmd:'manual_quita', ruta:<?=zm_h(zm_js($p))?>}, this, 5000)"></td>
 </tr>
 <?endforeach;?>
 </tbody>

@@ -186,8 +186,9 @@ function zm_candidatas($cfg) {
 }
 
 function zm_lee_trabajo($f) {
-	$t = ['id' => basename($f, '.trabajo')];
+	$t = [];
 	foreach (@file($f, FILE_IGNORE_NEW_LINES) ?: [] as $l) if (preg_match('/^(\w+)=(.*)$/', $l, $m)) $t[$m[1]] = $m[2];
+	$t['id'] = basename($f, '.trabajo');   // al final: una línea «id=» del fichero no lo cambia
 	return $t;
 }
 
@@ -221,6 +222,7 @@ function zm_rel_raiz($ruta, $cfg) {
 function zm_carpeta_mnt($ruta) {
 	$r = realpath(rtrim(trim((string)$ruta), '/'));
 	if ($r === false || !is_dir($r) || !preg_match('#^/mnt/[^/]+/.+#', $r)) return null;
+	if (preg_match('/[\x00-\x1f\x7f]/', $r)) return null;   // un salto de línea añadiría campos al trabajo
 	return $r;
 }
 
