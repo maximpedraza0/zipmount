@@ -353,6 +353,8 @@ recorre() {   # CARPETA
 	limpia "$dir"
 	for f in "$dir"/*; do
 		[ -f "$f" ] || continue
+		[ -L "$f" ] && continue               # un enlace puede apuntar a un archivo de fuera de la carpeta
+		[[ $f == *[[:cntrl:]]* ]] && continue # un salto de línea o tabulador falsearía «lista» y el .estado
 		ext_archivo "${f##*/}" >/dev/null || continue
 		excluido "$f" && continue
 		n=$(nombre_montaje "$f" "$dir")
@@ -613,6 +615,7 @@ lista() {
 		[ -d "$c" ] || continue
 		opciones_raiz "$i"
 		while IFS= read -r -d '' f; do
+			[[ $f == *[[:cntrl:]]* ]] && continue   # rompería el texto tabulado que lee la web
 			ext_archivo "${f##*/}" >/dev/null || continue
 			d=${f%/*}; n=$(nombre_montaje "$f" "$d"); mp="$d/$n"
 			printf '%s\t%s\t%s\t%s\tauto\n' "$f" "$mp" "$(estado_de "$f" "$mp")" "$(stat -c %s -- "$f")"

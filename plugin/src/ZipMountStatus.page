@@ -38,7 +38,7 @@ function zm_rel($ruta, $carpetas) {
       <?if ($man):?><span class="zm-man">(<?=zm_h(zm('manual'))?>)</span><?endif;?></td>
   <td><?=zm_h($man ? $e['punto'] : zm_rel($e['punto'], $zcfg['CARPETAS_SERIES']))?></td>
   <td><?=zm_h(zm_tamano($e['tamano']))?></td>
-  <td><span class="zm-st zm-<?=$st?>" title="<?=zm_h($tip)?>"><?=zm_h(zm('st_'.$st))?></span></td>
+  <td><span class="zm-st zm-<?=zm_h($st)?>" title="<?=zm_h($tip)?>"><?=zm_h(zm('st_'.$st))?></span></td>
   <td>
   <?if ($st === 'montado'):?>
     <input type="button"<?=zm_titulo('h_b_desmontar')?> value="<?=zm_h(zm('desmontar'))?>" onclick='zm.confirma(<?=zm_js(zm('desmontar'))?>, <?=zm_js(zm('confirma_desm', $e['punto']))?>, {cmd:"desmonta", ruta:<?=zm_js($e['punto'])?>}, 300)'>
