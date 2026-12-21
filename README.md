@@ -122,6 +122,10 @@ plugin/build.sh      builds dist/zipmount-VERSION.tgz and zipmount.plg
 plugin/deploy.sh    build + checks on a test server + install (server in plugin/deploy.conf)
 ```
 
+## Support
+
+Forum thread: https://forums.unraid.net/topic/201682/ · bugs: [GitHub issues](https://github.com/maximpedraza0/zipmount/issues). Please attach `/var/log/zipmount.log` (also in the Log tab).
+
 ## Credits and licence
 
 - [ratarmount](https://github.com/mxmlnkn/ratarmount) by Maximilian Knespel (MIT).

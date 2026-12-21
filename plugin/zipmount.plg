@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.17g">
+<!ENTITY version   "2026.12.21c">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -19,11 +19,15 @@
   version="&version;"
   launch="&launch;"
   pluginURL="&pluginURL;"
-  support="&gitURL;/issues"
-  icon="file-archive-o"
+  support="https://forums.unraid.net/topic/201682-plugin-zipmount-mount-archives-as-folders-for-plex-co-compress-folders-gapless-replace/"
+  icon="zipmount.png"
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.21c
+- New icon (a zipped folder opening to show the files inside), also in the Utilities menu and the Plugins page.
+- Support link now points to the Unraid forum thread.
+
 ### 2026.12.17g
 - Status and Containers: compact rows (smaller buttons, less padding), so long lists fit on screen.
 
@@ -68,7 +72,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>ab4bd889bb9b4afd8b954953789e9a8a1747eb95f4fd5e685825e82377bc9b31</SHA256>
+  <SHA256>0543af62219d32f55b8a976a0fd7a4127752c5925ab6c0ddedcdb3137707c354</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">

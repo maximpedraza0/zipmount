@@ -127,6 +127,10 @@ plugin/build.sh      genera dist/zipmount-VERSIÓN.tgz y zipmount.plg
 plugin/deploy.sh    genera + comprobaciones en un servidor de pruebas + instala (servidor en plugin/deploy.conf)
 ```
 
+## Soporte
+
+Hilo del foro: https://forums.unraid.net/topic/201682/ · errores: [issues de GitHub](https://github.com/maximpedraza0/zipmount/issues). Adjunta `/var/log/zipmount.log` (también en la pestaña Log).
+
 ## Créditos y licencia
 
 - [ratarmount](https://github.com/mxmlnkn/ratarmount), de Maximilian Knespel (MIT).

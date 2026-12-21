@@ -2,6 +2,6 @@ Menu="Utilities"
 Type="xmenu"
 Tabs="true"
 Title="zipmount"
-Icon="file-archive-o"
+Icon="zipmount.png"
 Tag="file-archive-o"
 ---
