@@ -221,6 +221,8 @@ return [
 	                     'es' => 'El zip contiene exactamente los mismos ficheros que %s. Se BORRARÁN los ficheros de la carpeta (%s ficheros, %s) y el zip ocupará su lugar. ¿Seguir?'],
 	'sust_capitulos' => ['en' => 'The zip and %s are not identical, but the zip contains all the episodes of the folder (%s of %s; %s more only in the zip). The old files of the folder will be DELETED (%s files, %s) and the versions in the zip will stay. Continue?',
 	                     'es' => 'El zip y %s no son idénticos, pero el zip contiene todos los capítulos de la carpeta (%s de %s; %s más solo en el zip). Se BORRARÁN los ficheros antiguos de la carpeta (%s ficheros, %s) y quedarán las versiones del zip. ¿Seguir?'],
+	'sust_solo_carpeta' => ['en' => '%s of these files are not in the zip and will be lost: %s',
+	                        'es' => '%s de estos ficheros no están en el zip y se perderán: %s'],
 	'sust_distinto'  => ['en' => 'The zip does not hold the same files nor the same episodes as %s. Nothing was touched. The details are in the Log tab.',
 	                     'es' => 'El zip no contiene los mismos ficheros ni los mismos capítulos que %s. No se ha tocado nada. El detalle está en la pestaña Log.'],
 	'sustituido'     => ['en' => 'Folder replaced by the zip.', 'es' => 'Carpeta sustituida por el zip.'],
