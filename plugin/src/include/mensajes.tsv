@@ -106,6 +106,7 @@ r_tapado	could not remove the covered mount %s: %s	no pude retirar el montaje ta
 r_ya_montaje	%s is already a mount	%s ya es un montaje
 r_no_monta	zipmount could not mount %s: %s	zipmount no pudo montar %s: %s
 r_no_coincide	the mount of %s does not match the original	el montaje de %s no coincide con el original
+r_no_comparado	nothing deleted in %s: %s files are not in the zip (%s); move or delete them and replace again	no se ha borrado nada en %s: hay %s ficheros que no están en el zip (%s); muévelos o bórralos y vuelve a sustituir
 z_sust_borrado	replace: %s is now the zip %s; deleted %s files of the old folder (%s)	sustituir: %s es ahora el zip %s; borrados %s ficheros de la carpeta antigua (%s)
 z_sust_nuevos	  episodes only in the zip (%s): %s	  capítulos que solo están en el zip (%s): %s
 z_sust_distinto	[warning] replace: %s does not match %s; nothing was touched	[warning] sustituir: %s no coincide con %s; no se ha tocado nada

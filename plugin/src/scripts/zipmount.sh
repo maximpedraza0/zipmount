@@ -542,14 +542,19 @@ arranque() {
 
 # nuestros montajes, sacados de /proc/mounts (rutas con \040 → espacio)
 nuestros_montajes() {
-	local src mp fs resto c m
-	mapfile -t rutas < <(carpetas_y_manuales; for m in "${MONTAJES_MANUALES[@]}"; do printf '%s\n' "${m#*|}"; done)
+	# Solo los montajes de ratarmount que hace zipmount (nunca fuse.shfs de /mnt/user ni otros FUSE):
+	# los de una carpeta vigilada están DENTRO de ella; los manuales, exactamente en su punto.
+	local src mp fs resto c m ok
+	local -a carp=() man=()
+	for c in "${CARPETAS_SERIES[@]}"; do [ -n "$c" ] && carp+=("${c%/}"); done
+	for m in "${MONTAJES_MANUALES[@]}"; do man+=("${m#*|}"); done
 	while read -r src mp fs resto; do
-		[[ $fs == fuse* ]] || continue
-		mp=$(printf '%b' "$mp")
-		for c in "${rutas[@]}"; do
-			[ -n "$c" ] && [[ $mp == "$c"/* || $mp == "$c" ]] && { printf '%s\n' "$mp"; break; }
-		done
+		[ "$fs" = fuse ] || continue
+		[[ $src == FuseMount || $src == *ratarmount* ]] || continue
+		mp=$(printf '%b' "$mp"); ok=0
+		for c in "${carp[@]}"; do [[ $mp == "$c"/* ]] && { ok=1; break; }; done
+		(( ok )) || for c in "${man[@]}"; do [ "$mp" = "${c%/}" ] && { ok=1; break; }; done
+		(( ok )) && printf '%s\n' "$mp"
 	done < /proc/mounts | sort -ru   # los más hondos primero
 }
 

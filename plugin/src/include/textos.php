@@ -130,7 +130,7 @@ return [
 	'parado'         => ['en' => 'stopped',       'es' => 'parado'],
 	// ---- Errores
 	'err_ruta'       => ['en' => 'Path outside the watched folders.', 'es' => 'Ruta fuera de las carpetas vigiladas.'],
-	'err_carpeta'    => ['en' => 'Not an existing folder under /mnt: %s', 'es' => 'No es una carpeta existente bajo /mnt: %s'],
+	'err_carpeta'    => ['en' => 'Not an existing folder inside a share or disk (/mnt/NAME/…): %s', 'es' => 'No es una carpeta existente dentro de un share o disco (/mnt/NOMBRE/…): %s'],
 	'err_archivo'    => ['en' => 'Not an existing file under /mnt: %s', 'es' => 'No es un fichero existente bajo /mnt: %s'],
 	'err_punto'      => ['en' => 'The mount folder must be under /mnt, not in use by another manual mount, and not exist or be empty: %s',
 	                     'es' => 'La carpeta de montaje debe estar bajo /mnt, no usarla otro montaje manual y no existir o estar vacía: %s'],

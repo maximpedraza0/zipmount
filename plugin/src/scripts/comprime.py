@@ -122,6 +122,39 @@ def lista_ficheros(raiz):
     return res
 
 
+RE_ESTADO_ZM = re.compile(r'^\..+\.(?:estado|estado\.tmp|nomontar|indice|zip\.parcial)$')
+
+
+def no_comparado(raiz, en_zip, sin_videos=False):
+    """Lo que hay bajo RAIZ (incluidos ocultos y enlaces) que no está en el zip con la misma ruta:
+    se borraría sin haberlo comparado. Fuera quedan los ficheros de estado del propio zipmount y la
+    basura del sistema. sin_videos: no cuenta los vídeos (en modo «capítulos» ya los ha comparado
+    compara_capitulos). No entra en otros montajes ni sigue enlaces."""
+    res = []
+    dev = os.stat(raiz).st_dev
+    for d, subdirs, ficheros in os.walk(raiz):
+        sigue = []
+        for s_ in sorted(subdirs):
+            ab = os.path.join(d, s_)
+            rel = os.path.relpath(ab, raiz).replace(os.sep, '/')
+            if os.path.islink(ab):
+                res.append(rel + ' →')            # enlace a carpeta: no se entra, pero se borraría
+            elif s_.lower() not in BASURA and not otro_montaje(ab, dev):
+                sigue.append(s_)
+        subdirs[:] = sigue
+        for f in sorted(ficheros):
+            if f.lower() in BASURA or RE_ESTADO_ZM.match(f):
+                continue
+            ab = os.path.join(d, f)
+            rel = os.path.relpath(ab, raiz).replace(os.sep, '/')
+            if rel in en_zip:
+                continue
+            if sin_videos and not os.path.islink(ab) and f.rsplit('.', 1)[-1].lower() in VIDEO:
+                continue
+            res.append(rel + (' →' if os.path.islink(ab) else ''))
+    return res
+
+
 # ---------------------------------------------------------------- capítulos (para «Sustituir» con otra versión)
 
 VIDEO = {'mkv', 'avi', 'mp4', 'm4v', 'mov', 'wmv', 'mpg', 'mpeg', 'ts', 'm2ts', 'webm', 'flv', 'ogm', 'divx', 'vob'}
@@ -527,7 +560,9 @@ def sustituye(carpeta, zip_ruta, zipmount, ignora=(), esperado=None, previos=(),
             r = subprocess.run(['bash', zipmount, 'monta', zip_ruta, carpeta, '--encima'], capture_output=True, text=True)
             if r.returncode != 0 or not os.path.ismount(carpeta):
                 raise RuntimeError(m('r_no_monta', zip_ruta, f'{r.stdout.strip()} {r.stderr.strip()}'.strip()))
-            visto = [(r_, t) for r_, _, t in lista_ficheros(carpeta) if r_ not in ignora]
+            en_montaje = lista_ficheros(carpeta)
+            en_zip = {r_ for r_, _, _ in en_montaje}        # todo lo que enseña el montaje (zips interiores incluidos)
+            visto = [(r_, t) for r_, _, t in en_montaje if r_ not in ignora]
             if esperado is None:
                 iguales = [(r_, t) for r_, _, t in lista_ficheros(debajo)] == visto
             else:
@@ -542,14 +577,17 @@ def sustituye(carpeta, zip_ruta, zipmount, ignora=(), esperado=None, previos=(),
                     res['resultado'] = 'identico'
                 else:
                     res.update(cmp)
-                    # lo que no es vídeo (subtítulos, nfo…) y no está en el zip con la misma ruta: la web lo nombra
-                    en_zip = {r_ for r_, _ in visto}
-                    res['solo_carpeta'] = [r_ for r_, _, _ in lista_ficheros(debajo)
-                                           if r_ not in en_zip and r_.rsplit('.', 1)[-1].lower() not in VIDEO]
                     res['resultado'] = 'capitulos' if cmp['n_orig'] and not cmp['faltan'] and not cmp['sin_numero'] else 'distinto'
+                # todo lo que se borraría sin estar en el zip (subtítulos, nfo, ocultos, enlaces…): la web lo nombra
+                res['solo_carpeta'] = no_comparado(debajo, en_zip, sin_videos=not iguales)
                 return res
             if not iguales and not (modo == 'capitulos' and cmp['n_orig'] and not cmp['faltan'] and not cmp['sin_numero']):
                 raise RuntimeError(m('r_no_coincide', zip_ruta))
+            if esperado is not None:
+                # compresión automática (nadie ha visto la lista): si hay algo que no va en el zip, no se borra nada
+                resto = no_comparado(debajo, en_zip)
+                if resto:
+                    raise RuntimeError(m('r_no_comparado', carpeta, len(resto), ', '.join(resto[:20]) + (', …' if len(resto) > 20 else '')))
             borrado = tamano_arbol(debajo)
         except BaseException:
             if os.path.ismount(carpeta):

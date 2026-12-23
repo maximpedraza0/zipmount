@@ -18,7 +18,10 @@ case 'carpetas':   // carpetas vigiladas con sus opciones (vacío = valor global
 	foreach ($_POST['carpeta'] ?? [] as $i => $c) {
 		$c = rtrim(trim($c), '/');
 		if ($c === '') continue;
-		if (strpos($c, '/mnt/') !== 0 || !is_dir($c)) zm_json(false, zm('err_carpeta', $c));
+		// ruta real bajo /mnt/X/… (nunca /mnt/user entero, /mnt/disks…), sin enlaces ni caracteres de control
+		$r = zm_carpeta_mnt($c);
+		if ($r === null) zm_json(false, zm('err_carpeta', $c));
+		$c = $r;
 		$p = trim($prof[$i] ?? '');
 		if ($p !== '' && (!ctype_digit($p) || (int)$p > 5)) zm_json(false, zm('err_valor', $p));
 		$r = trim($ren[$i] ?? '');
