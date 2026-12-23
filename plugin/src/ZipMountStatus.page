@@ -90,7 +90,7 @@ function zm_rel($ruta, $carpetas) {
 /* «Sustituir carpeta»: primero compara (monta, compara y desmonta, sin tocar nada) y, según salga,
  * pregunta antes de borrar (mismos ficheros / mismos capítulos) o avisa de que no coincide (detalle en Log). */
 var zmTS = <?=json_encode(['titulo' => zm('sustituir'), 'comprobando' => zm('comprobando'), 'identico' => zm('sust_identico'),
-  'capitulos' => zm('sust_capitulos'), 'distinto' => zm('sust_distinto')], JSON_UNESCAPED_UNICODE)?>;
+  'capitulos' => zm('sust_capitulos'), 'solo' => zm('sust_solo_carpeta'), 'distinto' => zm('sust_distinto')], JSON_UNESCAPED_UNICODE)?>;
 function zmFmt(t, a) { var i = 0; return t.replace(/%s/g, function() { return a[i++]; }); }
 function zmSustituye(boton, zip, punto) {
   boton.disabled = true;
@@ -102,6 +102,8 @@ function zmSustituye(boton, zip, punto) {
     if (c.resultado === 'distinto') { swal({title: zmTS.titulo, text: zmFmt(zmTS.distinto, [punto]), type: 'error'}); return; }
     var texto = c.resultado === 'identico' ? zmFmt(zmTS.identico, [punto, c.ficheros, c.tamano_h])
               : zmFmt(zmTS.capitulos, [punto, c.n_orig, c.n_orig, c.sobran.length, c.ficheros, c.tamano_h]);
+    var solo = c.solo_carpeta || [];
+    if (solo.length) texto += '\n\n' + zmFmt(zmTS.solo, [solo.length, solo.slice(0, 10).join(', ') + (solo.length > 10 ? ', …' : '')]);
     swal({title: zmTS.titulo, text: texto, type: 'warning', showCancelButton: true}, function() {
       zm.accion({cmd:'sustituye', ruta:zip, modo:c.resultado}, null, 300);
     });
