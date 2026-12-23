@@ -32,13 +32,13 @@ function zm_rel($ruta, $carpetas) {
 <?foreach ($lista as $e):
 	$st = $e['estado']; $man = $e['origen'] === 'manual';
 	$tip = in_array($st, ['pendiente','parado','conflicto','excluido','falta']) ? zm('tip_'.$st) : '';
-	$ja = zm_js($e['archivo']); $jp = zm_js($e['punto']); ?>
+	$ja = zm_h(zm_js($e['archivo'])); ?>
 <tr>
   <td><?=zm_h($man ? $e['archivo'] : zm_rel($e['archivo'], $zcfg['CARPETAS_SERIES']))?>
       <?if ($man):?><span class="zm-man">(<?=zm_h(zm('manual'))?>)</span><?endif;?></td>
   <td><?=zm_h($man ? $e['punto'] : zm_rel($e['punto'], $zcfg['CARPETAS_SERIES']))?></td>
   <td><?=zm_h(zm_tamano($e['tamano']))?></td>
-  <td><span class="zm-st zm-<?=$st?>" title="<?=zm_h($tip)?>"><?=zm_h(zm('st_'.$st))?></span></td>
+  <td><span class="zm-st zm-<?=zm_h($st)?>" title="<?=zm_h($tip)?>"><?=zm_h(zm('st_'.$st))?></span></td>
   <td>
   <?if ($st === 'montado'):?>
     <input type="button"<?=zm_titulo('h_b_desmontar')?> value="<?=zm_h(zm('desmontar'))?>" onclick='zm.confirma(<?=zm_js(zm('desmontar'))?>, <?=zm_js(zm('confirma_desm', $e['punto']))?>, {cmd:"desmonta", ruta:<?=zm_js($e['punto'])?>}, 300)'>
@@ -76,7 +76,7 @@ function zm_rel($ruta, $carpetas) {
   <td><?=$c['carpeta'] !== '' ? zm_h($c['carpeta']) : '<span class="zm-ayuda">' . zm_h(zm('ct_no_usa')) . '</span>'?></td>
   <td><span class="zm-st zm-<?=$c['corre'] ? 'ok' : 'gris'?>"><?=zm_h(zm($c['corre'] ? 'corre' : 'parado'))?></span></td>
   <td><?if ($c['auto'] === true):?><span class="zm-st zm-mal" title="<?=zm_h(zm('ct_auto_on'))?>"><i class="fa fa-exclamation-triangle"></i> <?=zm_h(zm('ct_auto_si'))?></span>
-        <input type="button"<?=zm_titulo('h_b_quita_auto')?> value="<?=zm_h(zm('ct_quita_auto'))?>" onclick="zm.accion({cmd:'quita_auto', ruta:<?=zm_js($n)?>}, this, 300)">
+        <input type="button"<?=zm_titulo('h_b_quita_auto')?> value="<?=zm_h(zm('ct_quita_auto'))?>" onclick="zm.accion({cmd:'quita_auto', ruta:<?=zm_h(zm_js($n))?>}, this, 300)">
       <?elseif ($c['auto'] === false):?><span class="zm-st zm-ok"><?=zm_h(zm('ct_auto_off'))?></span><?endif;?></td>
   <td><?if ($c['prop'] === true):?><span class="zm-st zm-ok"><?=zm_h(zm('ct_prop_ok'))?></span>
       <?elseif ($c['prop'] === false):?><span class="zm-st zm-mal" title="<?=zm_h(zm('ct_prop_no'))?>"><i class="fa fa-exclamation-triangle"></i> <?=zm_h(zm('ct_prop_mal'))?></span><?endif;?></td>

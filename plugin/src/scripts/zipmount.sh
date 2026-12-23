@@ -209,8 +209,10 @@ lee_estado() {
 
 escribe_estado() {   # FICHERO_ESTADO archivo tamano mtime verificado creada
 	(( SIMULA )) && return
-	printf 'archivo=%s\ntamano=%s\nmtime=%s\nverificado=%s\ncreada=%s\n' "$2" "$3" "$4" "$5" "$6" > "$1.tmp" &&
-		mv -f -- "$1.tmp" "$1"
+	# noclobber: se crea nuevo, sin seguir un enlace que alguien haya dejado con ese nombre
+	rm -f -- "$1.tmp"
+	( set -C; printf 'archivo=%s\ntamano=%s\nmtime=%s\nverificado=%s\ncreada=%s\n' "$2" "$3" "$4" "$5" "$6" > "$1.tmp" ) &&
+		mv -fT -- "$1.tmp" "$1"
 }
 
 desmonta() {   # PUNTO — normal; si no puede, perezoso
@@ -307,7 +309,7 @@ procesa() {   # FICHERO CARPETA NOMBRE
 		log "$(t copiandose "$f")"; return
 	fi
 	if [ -e "$mp" ] && ! montado "$mp"; then
-		if [ ! -d "$mp" ] || { ! vacia "$mp" && [ "${ENCIMA:-0}" != 1 ]; }; then
+		if [ -L "$mp" ] || [ ! -d "$mp" ] || { ! vacia "$mp" && [ "${ENCIMA:-0}" != 1 ]; }; then
 			aviso warning "$(t a_conflicto_t)" "$(t a_conflicto "$f" "$mp")" "conf:$mp"
 			return
 		fi
@@ -351,6 +353,8 @@ recorre() {   # CARPETA
 	limpia "$dir"
 	for f in "$dir"/*; do
 		[ -f "$f" ] || continue
+		[ -L "$f" ] && continue               # un enlace puede apuntar a un archivo de fuera de la carpeta
+		[[ $f == *[[:cntrl:]]* ]] && continue # un salto de línea o tabulador falsearía «lista» y el .estado
 		ext_archivo "${f##*/}" >/dev/null || continue
 		excluido "$f" && continue
 		n=$(nombre_montaje "$f" "$dir")
@@ -363,6 +367,7 @@ recorre() {   # CARPETA
 	for d in "$dir"/*/; do
 		d=${d%/}; n=${d##*/}
 		[[ $n == .* ]] && continue
+		[ -L "$d" ] && continue   # un enlace puede llevar fuera de la carpeta vigilada
 		[ -n "${puntos[$n]:-}" ] && continue
 		montado "$d" && continue
 		recorre "$d"
@@ -610,6 +615,7 @@ lista() {
 		[ -d "$c" ] || continue
 		opciones_raiz "$i"
 		while IFS= read -r -d '' f; do
+			[[ $f == *[[:cntrl:]]* ]] && continue   # rompería el texto tabulado que lee la web
 			ext_archivo "${f##*/}" >/dev/null || continue
 			d=${f%/*}; n=$(nombre_montaje "$f" "$d"); mp="$d/$n"
 			printf '%s\t%s\t%s\t%s\tauto\n' "$f" "$mp" "$(estado_de "$f" "$mp")" "$(stat -c %s -- "$f")"
@@ -661,10 +667,13 @@ monta_ya() {
 }
 
 marca_exclusion() {   # excluye|incluye ZIP
-	local f
+	local f x
 	f=$(realpath -e -- "$2") || { t e_no_existe "$2" >&2; echo >&2; return 1; }
-	if [ "$1" = excluye ]; then : > "${f%/*}/.${f##*/}.nomontar"; log "$(t excluido "$f")"
-	else rm -f -- "${f%/*}/.${f##*/}.nomontar"; log "$(t incluido "$f")"; fi
+	x="${f%/*}/.${f##*/}.nomontar"
+	if [ "$1" = excluye ]; then
+		if [ -L "$x" ] || [ ! -f "$x" ]; then rm -f -- "$x"; ( set -C; : > "$x" ) || return 1; fi
+		log "$(t excluido "$f")"
+	else rm -f -- "$x"; log "$(t incluido "$f")"; fi
 }
 
 case ${1:-} in simula|nombre|lista|cfg|contenedores) ;; *)
