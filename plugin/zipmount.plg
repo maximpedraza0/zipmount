@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "zipmount">
 <!ENTITY author    "Max Pedraza">
-<!ENTITY version   "2026.12.21c">
+<!ENTITY version   "2026.12.29">
 <!ENTITY launch    "Utilities/ZipMount">
 <!ENTITY gitURL    "https://github.com/maximpedraza0/zipmount">
 <!ENTITY pluginURL "&gitURL;/raw/main/plugin/&name;.plg">
@@ -24,6 +24,20 @@
   min="6.12.0">
 
 <CHANGES>
+### 2026.12.29
+Security fixes from the Community Applications review (thanks!) and a contribution by luuvasara.
+- Archive and folder names are escaped everywhere in the web UI; names with control characters are skipped.
+- Temporary and state files are always created new, never through a link left with that name.
+- Symbolic links inside watched folders are no longer followed (folders) nor mounted (archives).
+  If you linked folders or archives into a watched folder on purpose, watch the real folder or use a manual mount.
+- Uninstalling or stopping only unmounts ratarmount mounts made by zipmount (never Unraid's user shares or other FUSE mounts).
+  Watched folders must be inside a share or disk (/mnt/NAME/...).
+- Replace folder: the question names every file that would be deleted without being in the zip (subtitles, .nfo, hidden files, links).
+  In automatic compression with "delete originals", if there is any such file nothing is deleted.
+- The package no longer ships a stale __pycache__.
+- Fix: stopping the array or uninstalling left mounted any folder whose name has a space followed by a digit
+  (e.g. "Series 0"), because the mount table escape was decoded wrongly.
+
 ### 2026.12.21c
 - New icon (a zipped folder opening to show the files inside), also in the Utilities menu and the Plugins page.
 - Support link now points to the Unraid forum thread.
@@ -72,7 +86,7 @@
 <!-- Plugin tree. Version-stamped name: a fixed name is never re-downloaded once on the flash. -->
 <FILE Name="&tarball;">
   <URL>&gitURL;/releases/download/&version;/&name;-&version;.tgz</URL>
-  <SHA256>0543af62219d32f55b8a976a0fd7a4127752c5925ab6c0ddedcdb3137707c354</SHA256>
+  <SHA256>37c46f3f29f9c237809f643cdc2e034887677043d5dc0a1fd1d77ed48f4a2f9f</SHA256>
 </FILE>
 
 <FILE Run="/bin/bash">
