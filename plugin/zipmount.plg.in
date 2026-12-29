@@ -35,6 +35,8 @@ Security fixes from the Community Applications review (thanks!) and a contributi
 - Replace folder: the question names every file that would be deleted without being in the zip (subtitles, .nfo, hidden files, links).
   In automatic compression with "delete originals", if there is any such file nothing is deleted.
 - The package no longer ships a stale __pycache__.
+- Fix: stopping the array or uninstalling left mounted any folder whose name has a space followed by a digit
+  (e.g. "Series 0"), because the mount table escape was decoded wrongly.
 
 ### 2026.12.21c
 - New icon (a zipped folder opening to show the files inside), also in the Utilities menu and the Plugins page.

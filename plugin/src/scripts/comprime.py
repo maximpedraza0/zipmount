@@ -534,7 +534,7 @@ def retira_tapado(ruta, punto):
 
 
 def sustituye(carpeta, zip_ruta, zipmount, ignora=(), esperado=None, previos=(), extras=frozenset(),
-               modo='identico', solo_comprobar=False):
+               modo='identico', solo_comprobar=False, automatico=False):
     """Cambia la carpeta original por el zip montado en la misma ruta, SIN HUECO para Plex:
       1. abre un descriptor de la carpeta original (por él se seguirá viendo lo de debajo);
       2. monta el zip ENCIMA de la carpeta, que sigue llena: quien mire pasa de ver los originales a ver
@@ -547,7 +547,9 @@ def sustituye(carpeta, zip_ruta, zipmount, ignora=(), esperado=None, previos=(),
     extras: nombres de la raíz que no son temporadas (ficheros y carpetas sueltos).
     modo: «identico» (mismos ficheros) o «capitulos» (el zip tiene todos los capítulos del original,
     aunque sean otros ficheros: otra versión). solo_comprobar: monta, compara, desmonta y devuelve
-    {resultado: identico|capitulos|distinto, ficheros, tamano, + lo de compara_capitulos, solo_carpeta}."""
+    {resultado: identico|capitulos|distinto, ficheros, tamano, + lo de compara_capitulos, solo_carpeta}.
+    automatico: compresión con «borrar originales» (nadie ha visto la lista de lo que se borra): si hay
+    algo que no va en el zip (ocultos, enlaces…), no se borra nada."""
     for punto, _ in previos:
         if ocupado(punto):
             raise Fallo('ocupado', m('f_ocupado', punto), punto)
@@ -583,7 +585,7 @@ def sustituye(carpeta, zip_ruta, zipmount, ignora=(), esperado=None, previos=(),
                 return res
             if not iguales and not (modo == 'capitulos' and cmp['n_orig'] and not cmp['faltan'] and not cmp['sin_numero']):
                 raise RuntimeError(m('r_no_coincide', zip_ruta))
-            if esperado is not None:
+            if automatico:
                 # compresión automática (nadie ha visto la lista): si hay algo que no va en el zip, no se borra nada
                 resto = no_comparado(debajo, en_zip)
                 if resto:
@@ -849,9 +851,10 @@ def main():
             parcial_actual.clear()
             if a.borrar_originales:
                 if tipo == 'completa':
-                    sustituye(carpeta, destino, a.zipmount, t['ignora'], t['esperado'], t['previos'], t['extras'])
+                    sustituye(carpeta, destino, a.zipmount, t['ignora'], t['esperado'], t['previos'], t['extras'],
+                              automatico=True)
                 else:
-                    sustituye(carpeta, destino, a.zipmount)
+                    sustituye(carpeta, destino, a.zipmount, automatico=True)
         prog.escribe('hecho', forzar=True)
         log(m('p_hecho'))
         return 0

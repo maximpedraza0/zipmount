@@ -551,7 +551,8 @@ nuestros_montajes() {
 	while read -r src mp fs resto; do
 		[ "$fs" = fuse ] || continue
 		[[ $src == FuseMount || $src == *ratarmount* ]] || continue
-		mp=$(printf '%b' "$mp"); ok=0
+		# \ooo de /proc/mounts → \0ooo para %b (si no, «\0400» de «Serie 0» se lee como \0400 = NUL)
+		mp=$(printf '%b' "${mp//\\/\\0}"); ok=0
 		for c in "${carp[@]}"; do [[ $mp == "$c"/* ]] && { ok=1; break; }; done
 		(( ok )) || for c in "${man[@]}"; do [ "$mp" = "${c%/}" ] && { ok=1; break; }; done
 		(( ok )) && printf '%s\n' "$mp"

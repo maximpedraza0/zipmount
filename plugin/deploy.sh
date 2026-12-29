@@ -40,6 +40,6 @@ REMOTO
 echo "comprobaciones OK: instalo $VER"
 scp -q "$TGZ" "$SERVER":/boot/config/plugins/zipmount/ 2>/dev/null
 scp -q ../dist/zipmount.plg "$SERVER":/tmp/zipmount.plg 2>/dev/null
-ssh "$SERVER" 'plugin install /tmp/zipmount.plg 2>&1 | grep -E "installed|ERROR|error"' 2>/dev/null
+ssh "$SERVER" 'plugin install /tmp/zipmount.plg forced 2>&1 | grep -E "installed|ERROR|error"' 2>/dev/null
 # ejecución real de cada página, como la webGUI: ningún aviso de PHP
 ssh "$SERVER" 'for p in /usr/local/emhttp/plugins/zipmount/ZipMount?*.page; do sed "1,/^---$/d" "$p" > /tmp/zmp.php; php -d display_errors=1 -d error_reporting=E_ALL -r "\$var=[\"mdState\"=>\"STARTED\",\"csrf_token\"=>\"x\"]; \$GLOBALS[\"var\"]=\$var; ob_start(); include \"/tmp/zmp.php\"; \$o=ob_get_clean(); if (preg_match(\"/(Warning|Notice|Fatal|Deprecated|Parse error)[^\\n]*/\", \$o, \$m)) { echo basename(\"$p\").\": \".\$m[0].\"\n\"; exit(1); }" || exit 1; done; rm -f /tmp/zmp.php; echo "páginas OK"' 2>/dev/null
